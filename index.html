@@ -39,7 +39,8 @@
     .menu-list li:active { background: rgba(255,255,255,0.08); }
     .menu-list li.active { background: rgba(243,194,107,0.18); color: #fff; font-weight: 600; }
     .menu-list li.active i { color: #f9e7b3; }
-    .menu-footer { padding: 1rem 1.2rem; font-size: 0.75rem; color: #a8a08a; border-top: 1px solid rgba(255,255,255,0.08); text-align: center; }
+    .menu-footer { padding: 1rem 1.2rem; font-size: 0.72rem; color: #a8a08a; border-top: 1px solid rgba(255,255,255,0.08); text-align: center; line-height: 1.5; }
+    .menu-footer .save-status { color: #99b88b; font-weight: 600; display: block; margin-top: 0.3rem; font-size: 0.68rem; }
     .main-content { padding: 1rem; background: white; min-width: 0; }
     .panel { display: none; min-width: 0; }
     .panel.active { display: block; }
@@ -75,6 +76,12 @@
     .ctype.retail { background: #e1f0e6; color: #21633e; }
     .ctype.outlet { background: #d4e3f0; color: #1c4b7a; }
     .ctype.other { background: #eaeef3; color: #526477; }
+    .qstatus { border-radius: 20px; padding: 0.15rem 0.6rem; font-size: 0.72rem; font-weight: 600; display: inline-block; white-space: nowrap; }
+    .qstatus.draft { background: #eaeef3; color: #526477; }
+    .qstatus.sent { background: #d4e3f0; color: #1c4b7a; }
+    .qstatus.accepted { background: #e1f0e6; color: #21633e; }
+    .qstatus.rejected { background: #f8e0e0; color: #b33; }
+    .qstatus.converted { background: #e9e0f0; color: #4a2c6e; }
     .btn { background: #2d3e2c; border: none; color: white; padding: 0.8rem 1.3rem; border-radius: 40px; font-weight: 600; cursor: pointer; transition: 0.2s; font-size: 0.95rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; width: 100%; }
     @media (min-width: 700px) { .btn { width: auto; } }
     .btn:active { transform: scale(0.97); background: #1f2e1e; }
@@ -92,6 +99,8 @@
     .icon-btn.danger:active { background: #f8e0e0; }
     .icon-btn.stock { color: #2d6b3e; border-color: #a8d5b8; background: #f4fbf6; }
     .icon-btn.stock:active { background: #e1f0e6; }
+    .icon-btn.view { color: #1c4b7a; border-color: #a8c8e0; background: #f4f8fc; }
+    .icon-btn.view:active { background: #d4e3f0; }
     .icon-btn:disabled { opacity: 0.4; cursor: not-allowed; }
     input, select { padding: 0.8rem 0.9rem; border: 1px solid #cddae9; border-radius: 40px; font-size: 1rem; background: white; outline: none; width: 100%; max-width: 100%; }
     input:focus, select:focus { border-color: #c49a3b; box-shadow: 0 0 0 3px rgba(196,154,59,0.15); }
@@ -141,6 +150,17 @@
     .journal-entry-start td { border-top: 2px solid #f0e3c9; padding-top: 0.7rem; }
     .badge.raw { background: #e1f0e6; color: #21633e; }
     .badge.packaging { background: #f0e3f0; color: #6a2c6e; }
+    .discrepancy-bar { display: none; margin-bottom: 1rem; padding: 0.9rem 1.1rem; background: #f8e0e0; color: #b33; border-radius: 12px; border-left: 5px solid #b33; font-size: 0.85rem; font-weight: 600; line-height: 1.6; }
+    .discrepancy-bar.show { display: block; }
+    @media print {
+      body { background: white !important; padding: 0 !important; }
+      .app-container { display: none !important; }
+      .modal-overlay:not(.open) { display: none !important; }
+      .modal-overlay.open { display: block !important; position: static !important; background: white !important; padding: 0 !important; inset: auto !important; }
+      .modal-overlay.open .modal { transform: none !important; box-shadow: none !important; max-width: 100% !important; max-height: none !important; border-radius: 0 !important; overflow: visible !important; padding: 1rem !important; }
+      .modal-footer, .modal-close, #printQuoteBtn, #printInvoiceBtn { display: none !important; }
+      .modal-header { border-bottom: 2px solid #1e3a2f !important; }
+    }
   </style>
 </head>
 <body>
@@ -151,7 +171,7 @@
       <button class="header-icon-btn" id="undoBtn" aria-label="Undo" title="Undo (Ctrl+Z)" disabled><i class="fas fa-undo"></i></button>
       <button class="header-icon-btn" id="redoBtn" aria-label="Redo" title="Redo (Ctrl+Y)" disabled><i class="fas fa-redo"></i></button>
       <i class="fas fa-mortar-pestle brand-icon"></i>
-      <h1>Dinsara Products <span>inventory · products · manufacturing · sales · clients · accounting</span></h1>
+      <h1>Dinsara Products <span>inventory · products · manufacturing · sales · quotations · clients · accounting</span></h1>
     </div>
     <div class="menu-overlay" id="menuOverlay"></div>
     <aside class="menu-drawer" id="menuDrawer">
@@ -161,11 +181,15 @@
         <li data-tab="products"><i class="fas fa-jar"></i> Finished Products</li>
         <li data-tab="manufacturing"><i class="fas fa-industry"></i> Manufacturing</li>
         <li data-tab="sales"><i class="fas fa-shopping-cart"></i> Sales</li>
+        <li data-tab="quotations"><i class="fas fa-file-invoice"></i> Quotations</li>
         <li data-tab="clients"><i class="fas fa-users"></i> Clients</li>
         <li data-tab="accounting"><i class="fas fa-file-invoice-dollar"></i> Accounting</li>
         <li data-tab="manage"><i class="fas fa-cog"></i> Manage</li>
       </ul>
-      <div class="menu-footer">All data saved on this device. Works offline.</div>
+      <div class="menu-footer">
+        All data saved on this device. Works offline.
+        <span class="save-status" id="saveStatus">Not saved yet</span>
+      </div>
     </aside>
     <div class="main-content">
       <div id="inventory" class="panel active">
@@ -216,10 +240,22 @@
         </div>
       </div>
       <div id="sales" class="panel">
-        <div class="page-title"><i class="fas fa-shopping-cart"></i><div>Sales <span class="subtitle">Wholesale & outlet sales records</span></div></div>
+        <div class="page-title"><i class="fas fa-shopping-cart"></i><div>Sales <span class="subtitle">Wholesale & outlet sales with invoices</span></div></div>
+        <!-- NEW: Sales summary card -->
+        <div class="card" id="salesSummaryCard">
+          <h3><i class="fas fa-chart-line"></i> Sales Summary</h3>
+          <div class="account-summary">
+            <div class="stat"><h4><i class="fas fa-coins"></i> Total Sales</h4><div class="value" id="salesTotalValue">LKR 0</div></div>
+            <div class="stat"><h4><i class="fas fa-truck"></i> Wholesale</h4><div class="value" id="salesWholesaleValue">LKR 0</div></div>
+            <div class="stat"><h4><i class="fas fa-store"></i> Outlet</h4><div class="value" id="salesOutletValue">LKR 0</div></div>
+            <div class="stat"><h4><i class="fas fa-file-invoice"></i> Invoices</h4><div class="value" id="salesCountValue">0</div></div>
+          </div>
+          <div id="salesDiscrepancyBar" class="discrepancy-bar"></div>
+        </div>
         <div class="grid-2">
           <div class="card">
             <h3><i class="fas fa-truck"></i> Wholesale Sale</h3>
+            <div class="form-row"><div class="form-group" style="flex: 1 1 100%;"><label>Invoice #</label><input id="wholesaleInvoice" type="text" placeholder="e.g. INV-2026-001"></div></div>
             <div class="form-row">
               <div class="form-group"><label>Product</label><div class="input-with-btn"><select id="wholesaleProduct"></select><button class="icon-btn" type="button" data-action="edit-selected-product" data-target="wholesaleProduct" title="Edit selected product"><i class="fas fa-pen"></i></button></div></div>
               <div class="form-group"><label>Quantity</label><input type="number" id="wholesaleQty" value="5" min="1" step="1" inputmode="numeric"></div>
@@ -230,6 +266,7 @@
           </div>
           <div class="card">
             <h3><i class="fas fa-store"></i> Outlet Sale</h3>
+            <div class="form-row"><div class="form-group" style="flex: 1 1 100%;"><label>Invoice #</label><input id="outletInvoice" type="text" placeholder="e.g. INV-2026-001"></div></div>
             <div class="form-row">
               <div class="form-group"><label>Product</label><div class="input-with-btn"><select id="outletProduct"></select><button class="icon-btn" type="button" data-action="edit-selected-product" data-target="outletProduct" title="Edit selected product"><i class="fas fa-pen"></i></button></div></div>
               <div class="form-group"><label>Quantity</label><input type="number" id="outletQty" value="3" min="1" step="1" inputmode="numeric"></div>
@@ -240,8 +277,16 @@
           </div>
         </div>
         <div class="card" style="margin-top: 0;">
-          <h3><i class="fas fa-list"></i> Recent Sales</h3>
-          <div class="table-scroll"><table style="min-width: 680px;"><thead><tr><th>Channel</th><th>Client</th><th>Product</th><th>Qty</th><th>Unit Price</th><th>Total (LKR)</th><th>Edit</th></tr></thead><tbody id="salesLogBody"></tbody></table></div>
+          <h3><i class="fas fa-list"></i> Sales & Invoices</h3>
+          <div class="table-scroll"><table style="min-width: 880px;"><thead><tr><th>Invoice #</th><th>Date</th><th>Channel</th><th>Client</th><th>Product</th><th>Qty</th><th>Total</th><th>Actions</th></tr></thead><tbody id="salesLogBody"></tbody></table></div>
+          <div class="slide-hint"><i class="fas fa-arrows-alt-h"></i> Slide table sideways</div>
+        </div>
+      </div>
+      <div id="quotations" class="panel">
+        <div class="page-title"><i class="fas fa-file-invoice"></i><div>Quotations <span class="subtitle">Create and manage price quotes for clients</span></div></div>
+        <div class="card">
+          <div class="card-header"><h3><i class="fas fa-file-invoice"></i> All Quotations</h3><button class="btn small" id="addQuoteBtn"><i class="fas fa-plus"></i> Add Quote</button></div>
+          <div class="table-scroll"><table style="min-width: 680px;"><thead><tr><th>Number</th><th>Client</th><th>Date</th><th>Valid Until</th><th>Total</th><th>Status</th><th>Actions</th></tr></thead><tbody id="quotationsBody"></tbody></table></div>
           <div class="slide-hint"><i class="fas fa-arrows-alt-h"></i> Slide table sideways</div>
         </div>
       </div>
@@ -366,8 +411,8 @@
     const SYNC_FILE_NAME = 'dinsara-sync.json';
     const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
     const UNDO_STORAGE_KEY = 'ceylonSpiceERP_undo_v1';
-    let rawSpices = [], products = [], units = [...DEFAULT_UNITS], salesLog = [], journal = [], clients = [];
-    let editingRecipe = [], _pendingClientSelectId = null;
+    let rawSpices = [], products = [], units = [...DEFAULT_UNITS], salesLog = [], journal = [], clients = [], quotations = [];
+    let editingRecipe = [], editingQuote = null, _pendingClientSelectId = null;
     let gdriveToken = null, gdriveTokenClient = null, gdriveFileId = null, gdriveSignedIn = false;
     const MAX_HISTORY = 40;
     let undoStack = [], redoStack = [], _lastSavedState = null, _inUndoRestore = false;
@@ -380,6 +425,44 @@
     function round2(v) { return Math.round(v * 100) / 100; }
     function detectType(r) { const n = (r.name || '').toLowerCase(); if (/\b(packet|label|pouch|bag|box|bottle|jar|poly|polythene)\b/.test(n)) return 'packaging'; if (r.unit === 'kg' || r.unit === 'g') return 'raw'; if (r.unit === 'pcs') return 'packaging'; return 'raw'; }
     function productUnitCost(p) { if (!p.recipe || !p.recipe.length) return 0; return p.recipe.reduce((s, e) => { const m = rawSpices.find(r => r.id === e.materialId); return s + (m ? e.qtyPerUnit * m.costPerUnit : 0); }, 0); }
+
+    // ============ INVOICE / QUOTE NUMBERING ============
+    function generateInvoiceNumber() {
+      const year = new Date().getFullYear(), prefix = `INV-${year}-`;
+      let maxNum = 0;
+      for (const s of salesLog) {
+        const inv = s.invoiceNumber ? String(s.invoiceNumber) : '';
+        if (inv.startsWith(prefix)) { const n = parseInt(inv.slice(prefix.length), 10); if (!isNaN(n) && n > maxNum) maxNum = n; }
+      }
+      return prefix + String(maxNum + 1).padStart(3, '0');
+    }
+    function generateQuoteNumber() {
+      const year = new Date().getFullYear(), prefix = `Q-${year}-`;
+      let maxNum = 0;
+      for (const q of quotations) {
+        if (q.quoteNumber && q.quoteNumber.startsWith(prefix)) { const n = parseInt(q.quoteNumber.slice(prefix.length), 10); if (!isNaN(n) && n > maxNum) maxNum = n; }
+      }
+      return prefix + String(maxNum + 1).padStart(3, '0');
+    }
+    function refreshInvoiceFields(force = false) {
+      const next = generateInvoiceNumber();
+      const w = document.getElementById('wholesaleInvoice'), o = document.getElementById('outletInvoice');
+      if (w && (force || !w.value.trim())) w.value = next;
+      if (o && (force || !o.value.trim())) o.value = next;
+    }
+    // Checks: invoice # must not clash with another invoice OR any quote; same for quote #
+    function invoiceNumberExists(num, excludeSaleIdx) {
+      if (!num) return false;
+      if (salesLog.some((s, i) => i !== excludeSaleIdx && s.invoiceNumber === num)) return true;
+      if (quotations.some(q => q.quoteNumber === num)) return true;
+      return false;
+    }
+    function quoteNumberExists(num, excludeQuoteId) {
+      if (!num) return false;
+      if (quotations.some(q => q.id !== excludeQuoteId && q.quoteNumber === num)) return true;
+      if (salesLog.some(s => s.invoiceNumber === num)) return true;
+      return false;
+    }
 
     function createOpeningEntry() {
       const rawValue = round2(rawSpices.filter(r => r.type !== 'packaging').reduce((s, r) => s + r.stock * r.costPerUnit, 0));
@@ -403,10 +486,12 @@
       if (pkCredit > 0) entries.push({ account: 'Packaging Inventory', debit: 0, credit: pkCredit });
       return { id: genId('je'), date: new Date().toISOString(), description: `Manufactured ${qty} × ${prod.name}`, entries };
     }
-    function createSaleEntry(prod, qty, unitPrice, channel, clientName) {
+    // NEW: saleId links the journal entry back to the sale so edits can update it
+    function createSaleEntry(prod, qty, unitPrice, channel, clientName, invoiceNumber, saleId) {
       const revenue = round2(qty * unitPrice), cost = round2(qty * productUnitCost(prod));
-      const desc = clientName ? `${channel} sale to ${clientName}: ${qty} × ${prod.name}` : `${channel} sale: ${qty} × ${prod.name} @ ${formatLKR(unitPrice)}`;
-      return { id: genId('je'), date: new Date().toISOString(), description: desc, entries: [
+      const invPart = invoiceNumber ? ` [${invoiceNumber}]` : '';
+      const desc = clientName ? `${channel} sale${invPart} to ${clientName}: ${qty} × ${prod.name}` : `${channel} sale${invPart}: ${qty} × ${prod.name} @ ${formatLKR(unitPrice)}`;
+      return { id: genId('je'), date: new Date().toISOString(), saleId: saleId || null, description: desc, entries: [
         { account: 'Cash', debit: revenue, credit: 0 }, { account: 'Sales Revenue', debit: 0, credit: revenue },
         { account: 'Cost of Goods Sold', debit: cost, credit: 0 }, { account: 'Finished Goods Inventory', debit: 0, credit: cost }
       ] };
@@ -420,12 +505,22 @@
       if (!Array.isArray(d.salesLog)) d.salesLog = [];
       if (Array.isArray(d.journal)) d.journal = d.journal; else d.journal = null;
       if (Array.isArray(d.clients)) d.clients = d.clients.map(c => ({ id: c.id || genId('cli'), name: c.name || 'Unnamed', phone: c.phone || '', email: c.email || '', address: c.address || '', type: c.type || 'wholesale', notes: c.notes || '' })); else d.clients = [];
-      d.salesLog = d.salesLog.map(s => ({ ...s, clientId: s.clientId || null, client: s.client || '' }));
+      if (Array.isArray(d.quotations)) d.quotations = d.quotations.map(q => ({ id: q.id || genId('quote'), quoteNumber: q.quoteNumber || '', clientId: q.clientId || null, clientName: q.clientName || '', date: q.date || '', validUntil: q.validUntil || '', channel: q.channel || 'Wholesale', items: Array.isArray(q.items) ? q.items : [], subtotal: Number(q.subtotal) || 0, discount: Number(q.discount) || 0, total: Number(q.total) || 0, status: q.status || 'draft', notes: q.notes || '', createdAt: q.createdAt || new Date().toISOString(), convertedAt: q.convertedAt || null })); else d.quotations = [];
+      const year = new Date().getFullYear();
+      d.salesLog = d.salesLog.map((s, i) => ({
+        ...s,
+        invoiceNumber: s.invoiceNumber || `INV-${year}-${String(i + 1).padStart(3, '0')}`,
+        date: s.date || new Date().toISOString(),
+        clientId: s.clientId || null,
+        client: s.client || '',
+        // Note: do NOT add saleId to old sales — journal entries for them can't be matched
+        saleId: s.saleId || null
+      }));
       return d;
     }
 
-    function captureState() { return JSON.stringify({ rawSpices, products, units, salesLog, journal, clients }); }
-    function restoreState(str) { const d = JSON.parse(str); rawSpices = d.rawSpices || []; products = d.products || []; units = d.units || [...DEFAULT_UNITS]; salesLog = d.salesLog || []; journal = d.journal || []; clients = d.clients || []; }
+    function captureState() { return JSON.stringify({ rawSpices, products, units, salesLog, journal, clients, quotations }); }
+    function restoreState(str) { const d = JSON.parse(str); rawSpices = d.rawSpices || []; products = d.products || []; units = d.units || [...DEFAULT_UNITS]; salesLog = d.salesLog || []; journal = d.journal || []; clients = d.clients || []; quotations = d.quotations || []; }
     function updateHistoryButtons() { const u = document.getElementById('undoBtn'), r = document.getElementById('redoBtn'); if (u) u.disabled = undoStack.length === 0; if (r) r.disabled = redoStack.length === 0; }
     function saveUndoHistory() { try { const trimmed = { undoStack: undoStack.slice(-20), redoStack: redoStack.slice(-10) }; localStorage.setItem(UNDO_STORAGE_KEY, JSON.stringify(trimmed)); } catch (e) { console.warn('Save undo history failed:', e); } }
     function loadUndoHistory() { try { const saved = localStorage.getItem(UNDO_STORAGE_KEY); if (saved) { const d = JSON.parse(saved); if (Array.isArray(d.undoStack)) undoStack = d.undoStack; if (Array.isArray(d.redoStack)) redoStack = d.redoStack; } } catch (e) { console.warn('Load undo history failed:', e); } }
@@ -433,24 +528,31 @@
     function redo() { if (!redoStack.length) return; closeModal(); _inUndoRestore = true; try { undoStack.push(captureState()); const next = redoStack.pop(); restoreState(next); renderAll(); } finally { _inUndoRestore = false; } updateHistoryButtons(); showToast('Redone'); }
 
     function loadData() {
-      try { const saved = localStorage.getItem(STORAGE_KEY); if (saved) { const d = migrate(JSON.parse(saved)); rawSpices = d.rawSpices; products = d.products; units = d.units; salesLog = d.salesLog; clients = d.clients; if (Array.isArray(d.journal)) { journal = d.journal; if (journal.length === 0) { const op = createOpeningEntry(); if (op) journal.push(op); } } else { journal = []; const op = createOpeningEntry(); if (op) journal.push(op); } _lastSavedState = captureState(); return; } } catch (e) { console.warn('Load failed:', e); }
+      try { const saved = localStorage.getItem(STORAGE_KEY); if (saved) { const d = migrate(JSON.parse(saved)); rawSpices = d.rawSpices; products = d.products; units = d.units; salesLog = d.salesLog; clients = d.clients; quotations = d.quotations; if (Array.isArray(d.journal)) { journal = d.journal; if (journal.length === 0) { const op = createOpeningEntry(); if (op) journal.push(op); } } else { journal = []; const op = createOpeningEntry(); if (op) journal.push(op); } _lastSavedState = captureState(); return; } } catch (e) { console.warn('Load failed:', e); }
       rawSpices = DEFAULT_RAW.map(r => ({ ...clone(r), id: r.id || genId('raw') }));
       products = DEFAULT_PRODUCTS.map(p => ({ ...clone(p), id: p.id || genId('prod') }));
       clients = DEFAULT_CLIENTS.map(c => ({ ...clone(c), id: c.id || genId('cli') }));
-      units = [...DEFAULT_UNITS]; salesLog = []; journal = [];
+      units = [...DEFAULT_UNITS]; salesLog = []; journal = []; quotations = [];
       const op = createOpeningEntry(); if (op) journal.push(op);
       _lastSavedState = captureState(); saveData();
     }
     function saveData() {
       try {
         const current = captureState();
-        if (_inUndoRestore) { _lastSavedState = current; localStorage.setItem(STORAGE_KEY, current); saveUndoHistory(); return; }
+        if (_inUndoRestore) { _lastSavedState = current; localStorage.setItem(STORAGE_KEY, current); saveUndoHistory(); updateSaveStatus(); return; }
         if (_lastSavedState !== null && current !== _lastSavedState) { undoStack.push(_lastSavedState); if (undoStack.length > MAX_HISTORY) undoStack.shift(); redoStack = []; }
         _lastSavedState = current;
         localStorage.setItem(STORAGE_KEY, current);
         saveUndoHistory();
         updateHistoryButtons();
+        updateSaveStatus();
       } catch (e) { console.warn('Save failed:', e); }
+    }
+    function updateSaveStatus() {
+      const el = document.getElementById('saveStatus');
+      if (!el) return;
+      const now = new Date();
+      el.textContent = '✓ Saved · ' + now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
     }
 
     function loadSavedGdriveToken() { try { const saved = localStorage.getItem('gdrive_token'); if (saved) { const obj = JSON.parse(saved); if (obj.token && obj.expiresAt > Date.now()) { gdriveToken = obj.token; gdriveSignedIn = true; } } } catch (e) {} }
@@ -472,14 +574,14 @@
       if (!createRes.ok) throw new Error('Could not create sync file: ' + (await createRes.text()));
       const created = await createRes.json(); gdriveFileId = created.id; return gdriveFileId;
     }
-    function getExportPayload() { return { version: 5, exportedAt: new Date().toISOString(), rawSpices, products, units, salesLog, journal, clients }; }
+    function getExportPayload() { return { version: 5, exportedAt: new Date().toISOString(), rawSpices, products, units, salesLog, journal, clients, quotations }; }
     async function gdrivePush() {
       if (!gdriveToken) { showToast('Not signed in to Google Drive', true); return; }
       try { const fileId = await gdriveEnsureFile(); const payload = JSON.stringify(getExportPayload()); const res = await fetch(`https://www.googleapis.com/upload/drive/v3/files/${fileId}?uploadType=media`, { method: 'PATCH', headers: { 'Authorization': 'Bearer ' + gdriveToken, 'Content-Type': 'application/json' }, body: payload }); if (!res.ok) { if (res.status === 401) { clearGdriveToken(); updateGdriveUI(); } throw new Error('Upload failed: HTTP ' + res.status); } showToast('Synced to Google Drive ✓'); updateGdriveUI(); } catch (e) { showToast('Sync failed: ' + e.message, true); }
     }
     async function gdrivePull() {
       if (!gdriveToken) { showToast('Not signed in to Google Drive', true); return; }
-      try { const fileId = await gdriveEnsureFile(); const res = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`, { headers: { 'Authorization': 'Bearer ' + gdriveToken } }); if (!res.ok) { if (res.status === 401) { clearGdriveToken(); updateGdriveUI(); } throw new Error('Download failed: HTTP ' + res.status); } const data = await res.json(); if (data && data.rawSpices) { if (_lastSavedState) { undoStack.push(_lastSavedState); if (undoStack.length > MAX_HISTORY) undoStack.shift(); redoStack = []; } rawSpices = data.rawSpices; products = data.products || []; units = data.units || DEFAULT_UNITS; salesLog = data.salesLog || []; journal = data.journal || []; clients = data.clients || []; renderAll(); showToast('Loaded data from Google Drive ✓'); } else { await gdrivePush(); } updateGdriveUI(); } catch (e) { showToast('Pull failed: ' + e.message, true); }
+      try { const fileId = await gdriveEnsureFile(); const res = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`, { headers: { 'Authorization': 'Bearer ' + gdriveToken } }); if (!res.ok) { if (res.status === 401) { clearGdriveToken(); updateGdriveUI(); } throw new Error('Download failed: HTTP ' + res.status); } const data = await res.json(); if (data && data.rawSpices) { if (_lastSavedState) { undoStack.push(_lastSavedState); if (undoStack.length > MAX_HISTORY) undoStack.shift(); redoStack = []; } rawSpices = data.rawSpices; products = data.products || []; units = data.units || DEFAULT_UNITS; salesLog = data.salesLog || []; journal = data.journal || []; clients = data.clients || []; quotations = data.quotations || []; renderAll(); refreshInvoiceFields(true); showToast('Loaded data from Google Drive ✓'); } else { await gdrivePush(); } updateGdriveUI(); } catch (e) { showToast('Pull failed: ' + e.message, true); }
     }
     function updateGdriveUI() {
       const statusEl = document.getElementById('gdriveStatus'), signInBtn = document.getElementById('gdriveSignInBtn'), syncBtn = document.getElementById('gdriveSyncBtn'), signOutBtn = document.getElementById('gdriveSignOutBtn');
@@ -503,13 +605,61 @@
     }
     function renderSalesLog() {
       const b = document.getElementById('salesLogBody');
-      if (!salesLog.length) { b.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#888;">No sales yet</td></tr>`; return; }
-      b.innerHTML = salesLog.slice().reverse().map((s, revIdx) => { const origIdx = salesLog.length - 1 - revIdx; const cls = s.channel === 'Wholesale' ? 'wholesale-tag' : 'outlet-tag'; return `<tr><td><span class="${cls}">${escapeHtml(s.channel)}</span></td><td>${escapeHtml(s.client || '—')}</td><td>${escapeHtml(s.product)}</td><td>${s.qty}</td><td>${formatLKR(s.unitPrice)}</td><td>${formatLKR(s.total)}</td><td><button class="icon-btn" data-action="edit-sale" data-idx="${origIdx}" title="Edit"><i class="fas fa-pen"></i></button></td></tr>`; }).join('');
+      if (!salesLog.length) { b.innerHTML = `<tr><td colspan="8" style="text-align:center;color:#888;">No sales yet</td></tr>`; return; }
+      b.innerHTML = salesLog.slice().reverse().map((s, revIdx) => {
+        const origIdx = salesLog.length - 1 - revIdx;
+        const cls = s.channel === 'Wholesale' ? 'wholesale-tag' : 'outlet-tag';
+        const dateStr = s.date ? new Date(s.date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: '2-digit' }) : '—';
+        return `<tr>
+          <td><strong>${escapeHtml(s.invoiceNumber || '—')}</strong></td>
+          <td>${dateStr}</td>
+          <td><span class="${cls}">${escapeHtml(s.channel)}</span></td>
+          <td>${escapeHtml(s.client || '—')}</td>
+          <td>${escapeHtml(s.product)}</td>
+          <td>${s.qty}</td>
+          <td>${formatLKR(s.total)}</td>
+          <td><div class="row-actions">
+            <button class="icon-btn view" data-action="view-invoice" data-idx="${origIdx}" title="View invoice"><i class="fas fa-eye"></i></button>
+            <button class="icon-btn" data-action="edit-sale" data-idx="${origIdx}" title="Edit"><i class="fas fa-pen"></i></button>
+          </div></td>
+        </tr>`;
+      }).join('');
+    }
+    // NEW: sales summary at top of Sales tab
+    function updateSalesSummary() {
+      const total = round2(salesLog.reduce((s, x) => s + x.total, 0));
+      const ws = round2(salesLog.filter(s => s.channel === 'Wholesale').reduce((s, x) => s + x.total, 0));
+      const ot = round2(salesLog.filter(s => s.channel === 'Outlet').reduce((s, x) => s + x.total, 0));
+      document.getElementById('salesTotalValue').textContent = formatLKR(total);
+      document.getElementById('salesWholesaleValue').textContent = formatLKR(ws);
+      document.getElementById('salesOutletValue').textContent = formatLKR(ot);
+      document.getElementById('salesCountValue').textContent = salesLog.length;
+      // Discrepancy check: sales log total should match accounting Sales Revenue
+      const balances = computeAccountBalances();
+      const accountingRevenue = round2((balances['Sales Revenue']?.credit || 0) - (balances['Sales Revenue']?.debit || 0));
+      const discrepancy = round2(total - accountingRevenue);
+      const bar = document.getElementById('salesDiscrepancyBar');
+      if (Math.abs(discrepancy) > 0.01) {
+        bar.classList.add('show');
+        bar.innerHTML = `<i class="fas fa-exclamation-triangle"></i> <strong>Difference detected</strong><br>Sales log total: ${formatLKR(total)}<br>Accounting revenue: ${formatLKR(accountingRevenue)}<br>Difference: ${formatLKR(Math.abs(discrepancy))} (${discrepancy > 0 ? 'sales log higher' : 'accounting higher'})<br><span style="font-weight:400;">This usually means a sale was edited before its journal entry was linked. Editing a sale now updates the journal automatically. To fix existing discrepancies you can edit the affected sale to force a journal refresh, or use Reset → Import a clean backup.</span>`;
+      } else {
+        bar.classList.remove('show');
+      }
+    }
+    function renderQuotations() {
+      const b = document.getElementById('quotationsBody'); if (!b) return;
+      if (!quotations.length) { b.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#888;">No quotations yet — tap Add Quote</td></tr>`; return; }
+      b.innerHTML = quotations.slice().reverse().map(q => {
+        const statusClass = 'qstatus ' + (q.status || 'draft');
+        const dateStr = q.date ? new Date(q.date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
+        const validStr = q.validUntil ? new Date(q.validUntil).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
+        return `<tr><td><strong>${escapeHtml(q.quoteNumber)}</strong></td><td>${escapeHtml(q.clientName || '—')}</td><td>${dateStr}</td><td>${validStr}</td><td>${formatLKR(q.total || 0)}</td><td><span class="${statusClass}">${escapeHtml((q.status || 'draft').toUpperCase())}</span></td><td><div class="row-actions"><button class="icon-btn view" data-action="view-quote" data-id="${q.id}" title="View"><i class="fas fa-eye"></i></button>${q.status !== 'converted' ? `<button class="icon-btn" data-action="edit-quote" data-id="${q.id}" title="Edit"><i class="fas fa-pen"></i></button>` : ''}${q.status !== 'converted' ? `<button class="icon-btn stock" data-action="convert-quote" data-id="${q.id}" title="Convert to Sale"><i class="fas fa-exchange-alt"></i></button>` : ''}<button class="icon-btn danger" data-action="del-quote" data-id="${q.id}" title="Delete"><i class="fas fa-trash"></i></button></div></td></tr>`;
+      }).join('');
     }
     function renderClientsTable() {
       const b = document.getElementById('clientsBody');
       if (!clients.length) { b.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#888;">No clients yet — tap Add</td></tr>`; return; }
-      b.innerHTML = clients.map(c => { const purchases = salesLog.filter(s => s.clientId === c.id); const total = purchases.reduce((sum, s) => sum + s.total, 0); const typeClass = 'ctype ' + (c.type || 'other'); return `<tr><td><strong>${escapeHtml(c.name)}</strong></td><td>${escapeHtml(c.phone || '—')}</td><td><span class="${typeClass}">${escapeHtml(c.type || 'other')}</span></td><td>${formatLKR(total)} <span class="small-note" style="margin:0;">(${purchases.length})</span></td><td><div class="row-actions"><button class="icon-btn" data-action="view-client" data-id="${c.id}" title="View purchases"><i class="fas fa-eye"></i></button><button class="icon-btn" data-action="edit-client" data-id="${c.id}" title="Edit"><i class="fas fa-pen"></i></button><button class="icon-btn danger" data-action="del-client" data-id="${c.id}" title="Delete"><i class="fas fa-trash"></i></button></div></td></tr>`; }).join('');
+      b.innerHTML = clients.map(c => { const purchases = salesLog.filter(s => s.clientId === c.id); const total = purchases.reduce((sum, s) => sum + s.total, 0); const typeClass = 'ctype ' + (c.type || 'other'); return `<tr><td><strong>${escapeHtml(c.name)}</strong></td><td>${escapeHtml(c.phone || '—')}</td><td><span class="${typeClass}">${escapeHtml(c.type || 'other')}</span></td><td>${formatLKR(total)} <span class="small-note" style="margin:0;">(${purchases.length})</span></td><td><div class="row-actions"><button class="icon-btn view" data-action="view-client" data-id="${c.id}" title="View purchases"><i class="fas fa-eye"></i></button><button class="icon-btn" data-action="edit-client" data-id="${c.id}" title="Edit"><i class="fas fa-pen"></i></button><button class="icon-btn danger" data-action="del-client" data-id="${c.id}" title="Delete"><i class="fas fa-trash"></i></button></div></td></tr>`; }).join('');
     }
     function renderManageTables() {
       document.getElementById('manageRawBody').innerHTML = rawSpices.map(r => `<tr><td><strong>${escapeHtml(r.name)}</strong></td><td><span class="badge ${r.type === 'packaging' ? 'packaging' : 'raw'}">${r.type === 'packaging' ? 'Packaging' : 'Raw'}</span></td><td>${r.stock.toFixed(2)} ${escapeHtml(r.unit)}</td><td>${formatLKR(r.costPerUnit)}</td><td><div class="row-actions"><button class="icon-btn stock" data-action="stock-raw" data-id="${r.id}" title="Add / remove stock"><i class="fas fa-right-left"></i></button><button class="icon-btn" data-action="edit-raw" data-id="${r.id}" title="Edit details"><i class="fas fa-pen"></i></button><button class="icon-btn danger" data-action="del-raw" data-id="${r.id}" title="Delete"><i class="fas fa-trash"></i></button></div></td></tr>`).join('') || `<tr><td colspan="5" style="text-align:center;color:#888;">No raw materials yet</td></tr>`;
@@ -562,7 +712,7 @@
       document.getElementById('currentFinishedValue').innerText = formatLKR(curFinished);
       document.getElementById('currentTotalValue').innerText = formatLKR(round2(curRaw + curPk + curFinished));
     }
-    function renderAll() { renderRawTables(); renderProductsTables(); renderDropdowns(); renderSalesLog(); renderClientsTable(); renderManageTables(); renderRecipePreview(); updateAccounting(); saveData(); }
+    function renderAll() { renderRawTables(); renderProductsTables(); renderDropdowns(); renderSalesLog(); updateSalesSummary(); renderQuotations(); renderClientsTable(); renderManageTables(); renderRecipePreview(); updateAccounting(); saveData(); }
     function msg(id, text, isError) { document.getElementById(id).innerHTML = `<span style="color:${isError ? '#b33' : '#2a6b3b'};">${text}</span>`; }
 
     function manufacture() {
@@ -580,33 +730,175 @@
       msg('mfgMessage', `✔ Manufactured ${qty} × ${prod.name}. Consumed: ${consumed}.`, false);
       renderAll();
     }
+
+    // NEW: sales now include saleId + validate invoice uniqueness against quotes too
     function sellWholesale() {
-      const id = document.getElementById('wholesaleProduct').value, qty = parseInt(document.getElementById('wholesaleQty').value) || 0, clientId = document.getElementById('wholesaleClient').value || null;
+      const id = document.getElementById('wholesaleProduct').value;
+      const qty = parseInt(document.getElementById('wholesaleQty').value) || 0;
+      const clientId = document.getElementById('wholesaleClient').value || null;
+      const invoiceRaw = (document.getElementById('wholesaleInvoice').value || '').trim();
+      const invoiceNumber = invoiceRaw || generateInvoiceNumber();
       if (!id) { msg('wholesaleMsg', 'No product selected.', true); return; }
       if (qty <= 0) { msg('wholesaleMsg', 'Quantity must be positive.', true); return; }
       const p = products.find(x => x.id === id); if (!p) { msg('wholesaleMsg', 'Product not found.', true); return; }
       if (p.stock < qty) { msg('wholesaleMsg', `Insufficient stock. Available: ${p.stock} ${p.unit}`, true); return; }
+      if (invoiceNumberExists(invoiceNumber, -1)) { msg('wholesaleMsg', `Number "${escapeHtml(invoiceNumber)}" is already used by another sale or a quotation. Please use a different one.`, true); return; }
       const client = clientId ? clients.find(c => c.id === clientId) : null;
-      journal.push(createSaleEntry(p, qty, p.wholesalePrice, 'Wholesale', client ? client.name : null));
+      const saleDate = new Date().toISOString();
+      const saleId = genId('sale');
+      journal.push(createSaleEntry(p, qty, p.wholesalePrice, 'Wholesale', client ? client.name : null, invoiceNumber, saleId));
       p.stock -= qty;
       const total = round2(qty * p.wholesalePrice);
-      salesLog.push({ channel: 'Wholesale', clientId, client: client ? client.name : '', productId: p.id, product: p.name, qty, unitPrice: p.wholesalePrice, total });
-      msg('wholesaleMsg', `✔ Sold ${qty} ${p.unit} wholesale for ${formatLKR(total)}${client ? ' to ' + escapeHtml(client.name) : ''}`, false);
+      salesLog.push({ saleId, invoiceNumber, date: saleDate, channel: 'Wholesale', clientId, client: client ? client.name : '', productId: p.id, product: p.name, qty, unitPrice: p.wholesalePrice, total });
+      const saleIdx = salesLog.length - 1;
+      const dateStr = new Date(saleDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+      msg('wholesaleMsg', `✔ Sold ${qty} ${p.unit} wholesale${client ? ' to ' + escapeHtml(client.name) : ''} for ${formatLKR(total)} — Invoice <strong>${escapeHtml(invoiceNumber)}</strong> · ${dateStr} · <a href="#" data-action="view-invoice" data-idx="${saleIdx}" style="color:#c49a3b; font-weight:700; text-decoration:underline;">View invoice</a>`, false);
+      refreshInvoiceFields(true);
       renderAll();
     }
     function sellOutlet() {
-      const id = document.getElementById('outletProduct').value, qty = parseInt(document.getElementById('outletQty').value) || 0, clientId = document.getElementById('outletClient').value || null;
+      const id = document.getElementById('outletProduct').value;
+      const qty = parseInt(document.getElementById('outletQty').value) || 0;
+      const clientId = document.getElementById('outletClient').value || null;
+      const invoiceRaw = (document.getElementById('outletInvoice').value || '').trim();
+      const invoiceNumber = invoiceRaw || generateInvoiceNumber();
       if (!id) { msg('outletMsg', 'No product selected.', true); return; }
       if (qty <= 0) { msg('outletMsg', 'Quantity must be positive.', true); return; }
       const p = products.find(x => x.id === id); if (!p) { msg('outletMsg', 'Product not found.', true); return; }
       if (p.stock < qty) { msg('outletMsg', `Insufficient stock. Available: ${p.stock} ${p.unit}`, true); return; }
+      if (invoiceNumberExists(invoiceNumber, -1)) { msg('outletMsg', `Number "${escapeHtml(invoiceNumber)}" is already used by another sale or a quotation. Please use a different one.`, true); return; }
       const client = clientId ? clients.find(c => c.id === clientId) : null;
-      journal.push(createSaleEntry(p, qty, p.outletPrice, 'Outlet', client ? client.name : null));
+      const saleDate = new Date().toISOString();
+      const saleId = genId('sale');
+      journal.push(createSaleEntry(p, qty, p.outletPrice, 'Outlet', client ? client.name : null, invoiceNumber, saleId));
       p.stock -= qty;
       const total = round2(qty * p.outletPrice);
-      salesLog.push({ channel: 'Outlet', clientId, client: client ? client.name : '', productId: p.id, product: p.name, qty, unitPrice: p.outletPrice, total });
-      msg('outletMsg', `✔ Sold ${qty} ${p.unit} at outlet for ${formatLKR(total)}${client ? ' to ' + escapeHtml(client.name) : ''}`, false);
+      salesLog.push({ saleId, invoiceNumber, date: saleDate, channel: 'Outlet', clientId, client: client ? client.name : '', productId: p.id, product: p.name, qty, unitPrice: p.outletPrice, total });
+      const saleIdx = salesLog.length - 1;
+      const dateStr = new Date(saleDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+      msg('outletMsg', `✔ Sold ${qty} ${p.unit} at outlet${client ? ' to ' + escapeHtml(client.name) : ''} for ${formatLKR(total)} — Invoice <strong>${escapeHtml(invoiceNumber)}</strong> · ${dateStr} · <a href="#" data-action="view-invoice" data-idx="${saleIdx}" style="color:#c49a3b; font-weight:700; text-decoration:underline;">View invoice</a>`, false);
+      refreshInvoiceFields(true);
       renderAll();
+    }
+
+    function openInvoiceViewModal(idx) {
+      const s = salesLog[idx]; if (!s) return;
+      const client = s.clientId ? clients.find(c => c.id === s.clientId) : null;
+      const dateStr = s.date ? new Date(s.date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
+      const cls = s.channel === 'Wholesale' ? 'wholesale-tag' : 'outlet-tag';
+      modalTitle.textContent = 'Invoice ' + (s.invoiceNumber || '');
+      modalBody.innerHTML = `<div style="text-align: center; margin-bottom: 1rem; padding-bottom: 0.8rem; border-bottom: 2px solid #f0e3c9;"><div style="font-size: 1.3rem; font-weight: 700; color: #1e3a2f; letter-spacing: 0.5px;">Dinsara Products</div><div style="font-size: 0.75rem; color: #6a7f95; margin-top: 0.15rem;">Ceylon Spice Products</div></div><div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; gap: 0.5rem;"><div><div style="font-size: 0.7rem; color: #6a7f95; text-transform: uppercase; letter-spacing: 0.5px;">Invoice</div><div style="font-size: 1.5rem; font-weight: 700; color: #1e3a2f;">${escapeHtml(s.invoiceNumber || '—')}</div><div style="margin-top: 0.3rem;"><span class="${cls}" style="font-size: 0.8rem;">${escapeHtml(s.channel)}</span></div></div><button type="button" class="btn small secondary" id="printInvoiceBtn"><i class="fas fa-print"></i> Print</button></div><div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; font-size: 0.85rem;"><div><div style="font-size: 0.7rem; color: #6a7f95; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.2rem;">Bill to</div><div style="font-weight: 600; color: #1e3a2f;">${escapeHtml(s.client || 'Walk-in customer')}</div>${client && client.phone ? `<div style="color: #526477;">${escapeHtml(client.phone)}</div>` : ''}${client && client.address ? `<div style="color: #526477;">${escapeHtml(client.address)}</div>` : ''}</div><div><div style="font-size: 0.7rem; color: #6a7f95; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.2rem;">Date</div><div style="color: #1e3a2f;">${dateStr}</div></div></div><div class="table-scroll" style="margin-bottom: 1rem;"><table style="min-width: 320px;"><thead><tr><th>Product</th><th>Qty</th><th>Price</th><th style="text-align:right;">Total</th></tr></thead><tbody><tr><td>${escapeHtml(s.product)}</td><td>${s.qty}</td><td>${formatLKR(s.unitPrice)}</td><td style="text-align:right;">${formatLKR(s.total)}</td></tr></tbody></table></div><div style="border-top: 2px solid #f0e3c9; padding-top: 0.8rem;"><div style="display: flex; justify-content: space-between; padding: 0.5rem 0; font-size: 1.1rem; font-weight: 700;"><span>Total</span><span>${formatLKR(s.total)}</span></div></div><div style="margin-top: 1rem; font-size: 0.75rem; color: #6a7f95; text-align: center; padding: 0.6rem; background: #f3f7fb; border-radius: 8px;">Thank you for your business!</div>`;
+      document.getElementById('printInvoiceBtn').addEventListener('click', () => window.print());
+      modalCancel.style.display = 'none'; modalSave.textContent = 'Close'; modalSave.classList.remove('danger'); modalSave.onclick = () => closeModal(); openModal();
+    }
+
+    function renderQuoteItemsEditor() {
+      const container = document.getElementById('quoteItemsEditor'); if (!container || !editingQuote) return;
+      if (!editingQuote.items.length) { container.innerHTML = '<div class="small-note">No items yet. Tap "Add product".</div>'; return; }
+      if (products.length === 0) { container.innerHTML = '<div class="small-note">No products available.</div>'; return; }
+      let rows = '';
+      editingQuote.items.forEach((item, idx) => {
+        const prodOpts = products.map(p => `<option value="${escapeAttr(p.id)}" ${p.id === item.productId ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('');
+        const lineTotal = round2((item.qty || 0) * (item.unitPrice || 0));
+        rows += `<tr><td><select data-qitem-idx="${idx}" data-qitem-field="productId" style="padding:0.4rem 0.6rem; font-size:0.8rem; min-width:140px;">${prodOpts}</select></td><td><input data-qitem-idx="${idx}" data-qitem-field="qty" type="number" value="${item.qty}" min="1" step="1" inputmode="numeric" style="padding:0.4rem 0.6rem; font-size:0.8rem; width:60px;"></td><td><input data-qitem-idx="${idx}" data-qitem-field="unitPrice" type="number" value="${item.unitPrice}" step="0.01" min="0" inputmode="decimal" style="padding:0.4rem 0.6rem; font-size:0.8rem; width:90px;"></td><td style="font-weight:600;">${formatLKR(lineTotal)}</td><td><button type="button" class="icon-btn danger" data-qitem-remove="${idx}" title="Remove"><i class="fas fa-xmark"></i></button></td></tr>`;
+      });
+      container.innerHTML = `<div class="table-scroll"><table style="min-width: 420px;"><thead><tr><th>Product</th><th>Qty</th><th>Price</th><th>Total</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    }
+    function recalcQuoteTotals() { const el = document.getElementById('q_total'); if (!el || !editingQuote) return; const subtotal = round2(editingQuote.items.reduce((sum, it) => sum + (it.qty || 0) * (it.unitPrice || 0), 0)); el.textContent = formatLKR(round2(subtotal - (editingQuote.discount || 0))); }
+    function attachQuoteItemListeners() {
+      const container = document.getElementById('quoteItemsEditor'); if (!container || container._qattached) return;
+      container._qattached = true;
+      container.addEventListener('change', (e) => {
+        const el = e.target, idx = el.dataset.qitemIdx, field = el.dataset.qitemField; if (idx === undefined) return;
+        const i = parseInt(idx, 10), item = editingQuote.items[i]; if (!item) return;
+        if (field === 'productId') { item.productId = el.value; const prod = products.find(p => p.id === el.value); if (prod) { item.productName = prod.name; item.unit = prod.unit; item.unitPrice = editingQuote.channel === 'Outlet' ? prod.outletPrice : prod.wholesalePrice; } renderQuoteItemsEditor(); recalcQuoteTotals(); }
+        else if (field === 'qty') { item.qty = parseInt(el.value) || 0; const row = el.closest('tr'); if (row) { const cell = row.querySelector('td:nth-child(4)'); if (cell) cell.textContent = formatLKR(round2(item.qty * item.unitPrice)); } recalcQuoteTotals(); }
+        else if (field === 'unitPrice') { item.unitPrice = parseFloat(el.value) || 0; const row = el.closest('tr'); if (row) { const cell = row.querySelector('td:nth-child(4)'); if (cell) cell.textContent = formatLKR(round2((item.qty || 0) * item.unitPrice)); } recalcQuoteTotals(); }
+      });
+      container.addEventListener('click', (e) => { const btn = e.target.closest('button[data-qitem-remove]'); if (btn) { editingQuote.items.splice(parseInt(btn.dataset.qitemRemove, 10), 1); renderQuoteItemsEditor(); recalcQuoteTotals(); } });
+    }
+    // NEW: quote number is editable and validated against invoices + other quotes
+    function openQuoteModal(id) {
+      const isEdit = !!id;
+      let quote;
+      if (isEdit) { quote = quotations.find(q => q.id === id); if (!quote) return; }
+      else { quote = { id: null, quoteNumber: generateQuoteNumber(), clientId: null, date: new Date().toISOString().slice(0, 10), validUntil: (() => { const d = new Date(); d.setDate(d.getDate() + 30); return d.toISOString().slice(0, 10); })(), channel: 'Wholesale', items: [], discount: 0, status: 'draft', notes: '' }; }
+      editingQuote = { id: quote.id, quoteNumber: quote.quoteNumber, clientId: quote.clientId, date: quote.date, validUntil: quote.validUntil, channel: quote.channel || 'Wholesale', items: (quote.items || []).map(it => ({ ...it })), discount: quote.discount || 0, status: quote.status === 'converted' ? 'draft' : (quote.status || 'draft'), notes: quote.notes || '' };
+      modalTitle.textContent = isEdit ? 'Edit Quotation' : 'New Quotation';
+      const clientOpts = `<option value="">— No client —</option>` + clients.map(c => `<option value="${c.id}" ${c.id === editingQuote.clientId ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('');
+      modalBody.innerHTML = `<div class="form-row"><div class="form-group"><label>Quote # (editable — must be different from invoice numbers)</label><input id="q_quoteNumber" type="text" value="${escapeAttr(editingQuote.quoteNumber)}" placeholder="e.g. Q-2026-001"></div><div class="form-group"><label>Client</label><div class="input-with-btn"><select id="q_client">${clientOpts}</select><button class="icon-btn" type="button" data-action="add-client" data-target="q_client" title="Add new client"><i class="fas fa-plus"></i></button></div></div></div><div class="form-row"><div class="form-group"><label>Date</label><input id="q_date" type="date" value="${editingQuote.date}"></div><div class="form-group"><label>Valid until</label><input id="q_validUntil" type="date" value="${editingQuote.validUntil}"></div></div><div class="form-row"><div class="form-group"><label>Channel (price source)</label><select id="q_channel"><option value="Wholesale" ${editingQuote.channel === 'Wholesale' ? 'selected' : ''}>Wholesale</option><option value="Outlet" ${editingQuote.channel === 'Outlet' ? 'selected' : ''}>Outlet</option></select></div><div class="form-group"><label>Status</label><select id="q_status"><option value="draft" ${editingQuote.status === 'draft' ? 'selected' : ''}>Draft</option><option value="sent" ${editingQuote.status === 'sent' ? 'selected' : ''}>Sent</option><option value="accepted" ${editingQuote.status === 'accepted' ? 'selected' : ''}>Accepted</option><option value="rejected" ${editingQuote.status === 'rejected' ? 'selected' : ''}>Rejected</option></select></div></div><div style="margin-top: 1rem; border-top: 2px solid #f0e3c9; padding-top: 1rem;"><div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.7rem; gap: 0.5rem;"><label style="font-weight: 600; color: #3f5568; font-size: 0.85rem;">Items</label><button type="button" class="btn small" id="addQuoteItemBtn"><i class="fas fa-plus"></i> Add product</button></div><div id="quoteItemsEditor"></div></div><div class="form-row" style="margin-top: 1rem;"><div class="form-group"><label>Discount (LKR)</label><input id="q_discount" type="number" value="${editingQuote.discount}" step="0.01" min="0" inputmode="decimal"></div><div class="form-group"><label>Notes</label><input id="q_notes" type="text" value="${escapeAttr(editingQuote.notes)}" placeholder="Optional notes"></div></div><div class="total-box"><span>Total</span><span id="q_total">LKR 0</span></div>`;
+      renderQuoteItemsEditor(); attachQuoteItemListeners(); recalcQuoteTotals();
+      document.getElementById('addQuoteItemBtn').addEventListener('click', () => { if (products.length === 0) { showToast('Add products first', true); return; } const p = products[0]; const price = editingQuote.channel === 'Outlet' ? p.outletPrice : p.wholesalePrice; editingQuote.items.push({ productId: p.id, productName: p.name, qty: 1, unitPrice: price, unit: p.unit }); renderQuoteItemsEditor(); recalcQuoteTotals(); });
+      document.getElementById('q_channel').addEventListener('change', (e) => { editingQuote.channel = e.target.value; });
+      document.getElementById('q_date').addEventListener('change', (e) => { editingQuote.date = e.target.value; });
+      document.getElementById('q_validUntil').addEventListener('change', (e) => { editingQuote.validUntil = e.target.value; });
+      document.getElementById('q_status').addEventListener('change', (e) => { editingQuote.status = e.target.value; });
+      document.getElementById('q_discount').addEventListener('input', (e) => { editingQuote.discount = parseFloat(e.target.value) || 0; recalcQuoteTotals(); });
+      document.getElementById('q_notes').addEventListener('input', (e) => { editingQuote.notes = e.target.value; });
+      modalSave.onclick = () => {
+        const quoteNumInput = (document.getElementById('q_quoteNumber').value || '').trim();
+        const quoteNumber = quoteNumInput || generateQuoteNumber();
+        if (quoteNumberExists(quoteNumber, isEdit ? quote.id : null)) { showToast('That quote number is already used by another quote or an invoice. Please use a different one.', true); return; }
+        const items = editingQuote.items.filter(it => it.productId && it.qty > 0 && it.unitPrice >= 0);
+        if (items.length === 0) { showToast('Add at least one valid item', true); return; }
+        items.forEach(it => { const prod = products.find(p => p.id === it.productId); if (prod) { it.productName = prod.name; it.unit = prod.unit; } });
+        const clientId = document.getElementById('q_client').value || null;
+        const client = clientId ? clients.find(c => c.id === clientId) : null;
+        const subtotal = round2(items.reduce((sum, it) => sum + it.qty * it.unitPrice, 0));
+        const total = round2(subtotal - (editingQuote.discount || 0));
+        const quoteData = { quoteNumber, clientId, clientName: client ? client.name : '', date: editingQuote.date, validUntil: editingQuote.validUntil, channel: editingQuote.channel, items, subtotal, discount: editingQuote.discount || 0, total, status: editingQuote.status, notes: editingQuote.notes };
+        if (isEdit) Object.assign(quote, quoteData);
+        else quotations.push({ id: genId('quote'), ...quoteData, createdAt: new Date().toISOString() });
+        renderAll(); closeModal(); showToast(isEdit ? 'Quote updated' : 'Quote created');
+      };
+      openModal();
+    }
+    function openQuoteViewModal(id) {
+      const q = quotations.find(x => x.id === id); if (!q) return;
+      const client = q.clientId ? clients.find(c => c.id === q.clientId) : null;
+      const dateStr = q.date ? new Date(q.date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
+      const validStr = q.validUntil ? new Date(q.validUntil).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
+      const statusClass = 'qstatus ' + (q.status || 'draft');
+      let itemsHtml = ''; (q.items || []).forEach(it => { itemsHtml += `<tr><td>${escapeHtml(it.productName || '')}</td><td>${it.qty}</td><td>${formatLKR(it.unitPrice)}</td><td style="text-align:right;">${formatLKR(round2(it.qty * it.unitPrice))}</td></tr>`; });
+      modalTitle.textContent = q.quoteNumber;
+      modalBody.innerHTML = `<div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; gap: 0.5rem;"><div><div style="font-size: 0.7rem; color: #6a7f95; text-transform: uppercase; letter-spacing: 0.5px;">Quotation</div><div style="font-size: 1.5rem; font-weight: 700; color: #1e3a2f;">${escapeHtml(q.quoteNumber)}</div><div style="margin-top: 0.3rem;"><span class="${statusClass}" style="font-size: 0.8rem;">${escapeHtml((q.status || 'draft').toUpperCase())}</span></div></div><button type="button" class="btn small secondary" id="printQuoteBtn"><i class="fas fa-print"></i> Print</button></div><div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; font-size: 0.85rem;"><div><div style="font-size: 0.7rem; color: #6a7f95; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.2rem;">Bill to</div><div style="font-weight: 600; color: #1e3a2f;">${escapeHtml(q.clientName || '—')}</div>${client && client.phone ? `<div style="color: #526477;">${escapeHtml(client.phone)}</div>` : ''}${client && client.address ? `<div style="color: #526477;">${escapeHtml(client.address)}</div>` : ''}</div><div><div style="font-size: 0.7rem; color: #6a7f95; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.2rem;">Date</div><div style="color: #1e3a2f;">${dateStr}</div><div style="font-size: 0.7rem; color: #6a7f95; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 0.5rem; margin-bottom: 0.2rem;">Valid until</div><div style="color: #1e3a2f;">${validStr}</div></div></div><div class="table-scroll" style="margin-bottom: 1rem;"><table style="min-width: 380px;"><thead><tr><th>Product</th><th>Qty</th><th>Price</th><th style="text-align:right;">Total</th></tr></thead><tbody>${itemsHtml || '<tr><td colspan="4" style="text-align:center;color:#888;">No items</td></tr>'}</tbody></table></div><div style="border-top: 2px solid #f0e3c9; padding-top: 0.8rem;"><div style="display: flex; justify-content: space-between; padding: 0.3rem 0; font-size: 0.9rem;"><span style="color: #526477;">Subtotal</span><span>${formatLKR(q.subtotal || 0)}</span></div>${(q.discount && q.discount > 0) ? `<div style="display: flex; justify-content: space-between; padding: 0.3rem 0; font-size: 0.9rem;"><span style="color: #526477;">Discount</span><span style="color: #b33;">− ${formatLKR(q.discount)}</span></div>` : ''}<div style="display: flex; justify-content: space-between; padding: 0.5rem 0; font-size: 1.1rem; font-weight: 700; border-top: 2px solid #f0e3c9; margin-top: 0.3rem;"><span>Total</span><span>${formatLKR(q.total || 0)}</span></div></div>${q.notes ? `<div style="margin-top: 1rem; padding: 0.8rem 1rem; background: #f3f7fb; border-radius: 10px; font-size: 0.85rem; color: #3f5568;"><strong>Notes:</strong> ${escapeHtml(q.notes)}</div>` : ''}`;
+      document.getElementById('printQuoteBtn').addEventListener('click', () => window.print());
+      modalCancel.style.display = 'none'; modalSave.classList.remove('danger');
+      if (q.status === 'converted') { modalSave.textContent = 'Close'; modalSave.onclick = () => closeModal(); }
+      else { modalSave.textContent = 'Convert to Sale'; modalSave.onclick = () => { closeModal(); convertQuoteToSale(q.id); }; }
+      openModal();
+    }
+    function convertQuoteToSale(id) {
+      const q = quotations.find(x => x.id === id); if (!q) { showToast('Quote not found', true); return; }
+      if (q.status === 'converted') { showToast('Already converted', true); return; }
+      if (!q.items || q.items.length === 0) { showToast('Quote has no items', true); return; }
+      const channel = q.channel || 'Wholesale';
+      const needed = {};
+      for (const item of q.items) { const prod = products.find(p => p.id === item.productId); if (!prod) { showToast(`Product not found: ${item.productName}`, true); return; } needed[item.productId] = (needed[item.productId] || 0) + item.qty; }
+      for (const [pid, qty] of Object.entries(needed)) { const prod = products.find(p => p.id === pid); if (prod.stock < qty) { showToast(`Not enough ${prod.name}. Need ${qty}, have ${prod.stock} ${prod.unit}.`, true); return; } }
+      showConfirm('Convert to Sale', `Convert quote <b>${escapeHtml(q.quoteNumber)}</b> to a <b>${channel}</b> sale for <b>${formatLKR(q.total || 0)}</b>?<br><br>This will deduct stock, add to the sales log, create journal entries, and mark the quote as converted. Each line gets a new invoice number.`, 'Convert', () => {
+        const client = q.clientId ? clients.find(c => c.id === q.clientId) : null;
+        let totalRevenue = 0;
+        for (const item of q.items) {
+          const prod = products.find(p => p.id === item.productId); if (!prod) continue;
+          const invNum = generateInvoiceNumber();
+          const saleDate = new Date().toISOString();
+          const saleId = genId('sale');
+          journal.push(createSaleEntry(prod, item.qty, item.unitPrice, channel, client ? client.name : null, invNum, saleId));
+          prod.stock -= item.qty;
+          const lineTotal = round2(item.qty * item.unitPrice);
+          totalRevenue = round2(totalRevenue + lineTotal);
+          salesLog.push({ saleId, invoiceNumber: invNum, date: saleDate, channel, clientId: q.clientId, client: client ? client.name : '', productId: prod.id, product: prod.name, qty: item.qty, unitPrice: item.unitPrice, total: lineTotal });
+        }
+        q.status = 'converted'; q.convertedAt = new Date().toISOString();
+        refreshInvoiceFields(true);
+        renderAll(); showToast(`Converted to ${channel} sale — ${formatLKR(totalRevenue)}`);
+      });
+    }
+    function deleteQuote(id) {
+      const q = quotations.find(x => x.id === id); if (!q) return;
+      let extra = q.status === 'converted' ? `<br><br><b style="color:#a6690e;">Note:</b> This quote was already converted to a sale — the sale record will not be deleted.` : '';
+      showConfirm('Delete Quote', `Delete quote "<b>${escapeHtml(q.quoteNumber)}</b>"?${extra}`, 'Delete', () => { quotations = quotations.filter(x => x.id !== id); renderAll(); showToast('Quote deleted'); });
     }
 
     const modalOverlay = document.getElementById('modalOverlay');
@@ -615,20 +907,14 @@
     const modalSave = document.getElementById('modalSave');
     const modalCancel = document.getElementById('modalCancel');
     const modalClose = document.getElementById('modalClose');
-
     function openModal() { modalOverlay.classList.add('open'); }
-    function closeModal() { modalOverlay.classList.remove('open'); modalBody.innerHTML = ''; modalSave.onclick = null; modalSave.classList.remove('danger'); modalSave.textContent = 'Save'; modalCancel.style.display = ''; }
+    function closeModal() { modalOverlay.classList.remove('open'); modalBody.innerHTML = ''; modalSave.onclick = null; modalSave.classList.remove('danger'); modalSave.textContent = 'Save'; modalCancel.style.display = ''; editingQuote = null; }
     modalOverlay.addEventListener('click', (e) => { if (e.target === modalOverlay) closeModal(); });
     modalCancel.addEventListener('click', closeModal);
     modalClose.addEventListener('click', closeModal);
-
     function showConfirm(title, messageHtml, confirmLabel, onConfirm) { modalTitle.textContent = title; modalBody.innerHTML = `<p style="color:#526477; line-height:1.7; font-size:0.95rem;">${messageHtml}</p>`; modalSave.textContent = confirmLabel; modalSave.classList.add('danger'); modalSave.onclick = () => { closeModal(); onConfirm(); }; openModal(); }
     let _toastTimer = null;
-    function showToast(text, isError) {
-      let t = document.getElementById('toast');
-      if (!t) { t = document.createElement('div'); t.id = 'toast'; t.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:0.8rem 1.4rem;border-radius:40px;font-weight:600;font-size:0.9rem;z-index:3000;box-shadow:0 8px 24px rgba(0,0,0,0.25);opacity:0;transition:opacity 0.25s;pointer-events:none;max-width:90vw;text-align:center;'; document.body.appendChild(t); }
-      t.textContent = text; t.style.background = isError ? '#b33' : '#2d3e2c'; t.style.color = isError ? '#fff' : '#f9e7b3'; t.style.opacity = '1'; clearTimeout(_toastTimer); _toastTimer = setTimeout(() => { t.style.opacity = '0'; }, 2500);
-    }
+    function showToast(text, isError) { let t = document.getElementById('toast'); if (!t) { t = document.createElement('div'); t.id = 'toast'; t.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:0.8rem 1.4rem;border-radius:40px;font-weight:600;font-size:0.9rem;z-index:3000;box-shadow:0 8px 24px rgba(0,0,0,0.25);opacity:0;transition:opacity 0.25s;pointer-events:none;max-width:90vw;text-align:center;'; document.body.appendChild(t); } t.textContent = text; t.style.background = isError ? '#b33' : '#2d3e2c'; t.style.color = isError ? '#fff' : '#f9e7b3'; t.style.opacity = '1'; clearTimeout(_toastTimer); _toastTimer = setTimeout(() => { t.style.opacity = '0'; }, 2500); }
     function unitOptions(selected) { return units.map(u => `<option value="${escapeAttr(u)}" ${u === selected ? 'selected' : ''}>${escapeHtml(u)}</option>`).join(''); }
 
     function openStockModal(itemId, itemType) {
@@ -638,28 +924,8 @@
       if (!item) return;
       const cost = item.costPerUnit || 0;
       modalTitle.textContent = 'Stock Adjustment';
-      modalBody.innerHTML = `
-        <div style="background: #f0f6f0; border-radius: 10px; padding: 0.8rem 1rem; margin-bottom: 1rem; border-left: 4px solid #99b88b;">
-          <div style="font-size: 0.78rem; color: #3c5a3a; font-weight: 600;">${escapeHtml(item.name)}</div>
-          <div style="font-size: 1.4rem; font-weight: 700; color: #1b3a1b; margin-top: 0.2rem;">${item.stock.toFixed(2)} ${escapeHtml(item.unit)}</div>
-          <div style="font-size: 0.72rem; color: #6a7f95; margin-top: 0.2rem;">Cost per unit: ${formatLKR(cost)}</div>
-        </div>
-        <div class="form-row"><div class="form-group"><label>Action</label><select id="f_action"><option value="add">Add stock (purchase / received)</option><option value="remove">Remove stock (wastage / damage)</option></select></div></div>
-        <div class="form-row">
-          <div class="form-group"><label>Quantity (${escapeHtml(item.unit)})</label><input id="f_qty" type="number" value="" step="0.01" min="0" inputmode="decimal" placeholder="0"></div>
-          <div class="form-group"><label>Reason</label><select id="f_reason"><option value="Purchase">Purchase / Received</option><option value="Return">Customer Return</option><option value="Wastage">Wastage / Spoilage</option><option value="Damage">Damage</option><option value="Correction">Stock correction</option><option value="Other">Other</option></select></div>
-        </div>
-        <div class="form-group"><label>Notes (optional)</label><input id="f_notes" type="text" placeholder="e.g. From supplier X, invoice 123"></div>
-        <div id="stockPreview" style="background: #f3f7fb; border-radius: 10px; padding: 0.8rem 1rem; margin-top: 0.5rem; font-size: 0.85rem; color: #3f5568;">Enter a quantity to preview.</div>`;
-      function updatePreview() {
-        const action = document.getElementById('f_action').value, qty = parseFloat(document.getElementById('f_qty').value) || 0, preview = document.getElementById('stockPreview');
-        if (qty <= 0) { preview.innerHTML = 'Enter a quantity to preview the new stock level and journal entry.'; return; }
-        const newStock = action === 'add' ? item.stock + qty : item.stock - qty;
-        if (action === 'remove' && newStock < 0) { preview.innerHTML = `<span style="color: #b33; font-weight: 600;">⚠ Cannot remove more than available (${item.stock.toFixed(2)} ${escapeHtml(item.unit)})</span>`; return; }
-        const value = round2(qty * cost);
-        const journalDesc = action === 'add' ? `<span class="debit">Dr ${inventoryAccount}</span> ${formatLKR(value)} &nbsp; / &nbsp; <span class="credit">Cr Cash</span> ${formatLKR(value)}` : `<span class="debit">Dr Wastage Expense</span> ${formatLKR(value)} &nbsp; / &nbsp; <span class="credit">Cr ${inventoryAccount}</span> ${formatLKR(value)}`;
-        preview.innerHTML = `<div style="margin-bottom: 0.4rem; font-size: 0.95rem;"><strong>New stock:</strong> ${newStock.toFixed(2)} ${escapeHtml(item.unit)}</div><div style="font-size: 0.78rem; color: #526477; line-height: 1.6;"><strong>Journal entry:</strong><br>${journalDesc}</div>`;
-      }
+      modalBody.innerHTML = `<div style="background: #f0f6f0; border-radius: 10px; padding: 0.8rem 1rem; margin-bottom: 1rem; border-left: 4px solid #99b88b;"><div style="font-size: 0.78rem; color: #3c5a3a; font-weight: 600;">${escapeHtml(item.name)}</div><div style="font-size: 1.4rem; font-weight: 700; color: #1b3a1b; margin-top: 0.2rem;">${item.stock.toFixed(2)} ${escapeHtml(item.unit)}</div><div style="font-size: 0.72rem; color: #6a7f95; margin-top: 0.2rem;">Cost per unit: ${formatLKR(cost)}</div></div><div class="form-row"><div class="form-group"><label>Action</label><select id="f_action"><option value="add">Add stock (purchase / received)</option><option value="remove">Remove stock (wastage / damage)</option></select></div></div><div class="form-row"><div class="form-group"><label>Quantity (${escapeHtml(item.unit)})</label><input id="f_qty" type="number" value="" step="0.01" min="0" inputmode="decimal" placeholder="0"></div><div class="form-group"><label>Reason</label><select id="f_reason"><option value="Purchase">Purchase / Received</option><option value="Return">Customer Return</option><option value="Wastage">Wastage / Spoilage</option><option value="Damage">Damage</option><option value="Correction">Stock correction</option><option value="Other">Other</option></select></div></div><div class="form-group"><label>Notes (optional)</label><input id="f_notes" type="text" placeholder="e.g. From supplier X, invoice 123"></div><div id="stockPreview" style="background: #f3f7fb; border-radius: 10px; padding: 0.8rem 1rem; margin-top: 0.5rem; font-size: 0.85rem; color: #3f5568;">Enter a quantity to preview.</div>`;
+      function updatePreview() { const action = document.getElementById('f_action').value, qty = parseFloat(document.getElementById('f_qty').value) || 0, preview = document.getElementById('stockPreview'); if (qty <= 0) { preview.innerHTML = 'Enter a quantity to preview the new stock level and journal entry.'; return; } const newStock = action === 'add' ? item.stock + qty : item.stock - qty; if (action === 'remove' && newStock < 0) { preview.innerHTML = `<span style="color: #b33; font-weight: 600;">⚠ Cannot remove more than available (${item.stock.toFixed(2)} ${escapeHtml(item.unit)})</span>`; return; } const value = round2(qty * cost); const journalDesc = action === 'add' ? `<span class="debit">Dr ${inventoryAccount}</span> ${formatLKR(value)} &nbsp; / &nbsp; <span class="credit">Cr Cash</span> ${formatLKR(value)}` : `<span class="debit">Dr Wastage Expense</span> ${formatLKR(value)} &nbsp; / &nbsp; <span class="credit">Cr ${inventoryAccount}</span> ${formatLKR(value)}`; preview.innerHTML = `<div style="margin-bottom: 0.4rem; font-size: 0.95rem;"><strong>New stock:</strong> ${newStock.toFixed(2)} ${escapeHtml(item.unit)}</div><div style="font-size: 0.78rem; color: #526477; line-height: 1.6;"><strong>Journal entry:</strong><br>${journalDesc}</div>`; }
       document.getElementById('f_action').addEventListener('change', updatePreview);
       document.getElementById('f_qty').addEventListener('input', updatePreview);
       modalSave.onclick = () => {
@@ -673,7 +939,6 @@
       };
       openModal(); updatePreview();
     }
-
     function openRawModal(id, presetType) {
       const isEdit = !!id;
       const item = isEdit ? rawSpices.find(r => r.id === id) : { name: '', stock: 0, unit: units[0] || 'kg', costPerUnit: 0, type: presetType || 'raw' };
@@ -690,7 +955,6 @@
       };
       openModal();
     }
-
     function renderRecipeEditor() {
       const container = document.getElementById('recipeEditor'); if (!container) return;
       if (!editingRecipe.length) { container.innerHTML = '<div class="small-note" style="margin:0;">No materials yet. Tap "Add ingredient".</div>'; return; }
@@ -702,7 +966,6 @@
       container.addEventListener('change', (e) => { const el = e.target; if (el.dataset.recipeIdx !== undefined) { const idx = parseInt(el.dataset.recipeIdx, 10), field = el.dataset.recipeField; if (field === 'materialId') editingRecipe[idx].materialId = el.value; else if (field === 'qtyPerUnit') editingRecipe[idx].qtyPerUnit = parseFloat(el.value) || 0; } });
       container.addEventListener('click', (e) => { const btn = e.target.closest('button[data-recipe-remove]'); if (btn) { editingRecipe.splice(parseInt(btn.dataset.recipeRemove, 10), 1); renderRecipeEditor(); } });
     }
-
     function openProductModal(id) {
       const isEdit = !!id;
       const item = isEdit ? products.find(p => p.id === id) : { name: '', stock: 0, unit: units[0] || 'pack', wholesalePrice: 0, outletPrice: 0, recipe: [] };
@@ -723,7 +986,6 @@
       };
       openModal();
     }
-
     function openUnitModal(oldName) {
       const isEdit = !!oldName;
       modalTitle.textContent = isEdit ? 'Rename Unit' : 'Add Unit';
@@ -737,7 +999,6 @@
       };
       openModal();
     }
-
     function openClientModal(id) {
       const isEdit = !!id;
       const item = isEdit ? clients.find(c => c.id === id) : { name: '', phone: '', email: '', address: '', type: 'wholesale', notes: '' };
@@ -756,34 +1017,50 @@
       };
       openModal();
     }
-
     function openClientView(id) {
       const c = clients.find(x => x.id === id); if (!c) return;
       const purchases = salesLog.filter(s => s.clientId === id), total = purchases.reduce((sum, s) => sum + s.total, 0);
       modalTitle.textContent = 'Client: ' + c.name;
-      const rows = !purchases.length ? `<tr><td colspan="4" style="text-align:center;color:#888;">No purchases yet</td></tr>` : purchases.slice().reverse().map(s => `<tr><td>${escapeHtml(s.channel)}</td><td>${escapeHtml(s.product)}</td><td>${s.qty}</td><td>${formatLKR(s.total)}</td></tr>`).join('');
-      modalBody.innerHTML = `<div style="margin-bottom: 1rem; line-height: 1.7; font-size: 0.88rem; color: #526477;"><div><strong>Phone:</strong> ${escapeHtml(c.phone || '—')}</div>${c.email ? `<div><strong>Email:</strong> ${escapeHtml(c.email)}</div>` : ''}${c.address ? `<div><strong>Address:</strong> ${escapeHtml(c.address)}</div>` : ''}${c.notes ? `<div><strong>Notes:</strong> ${escapeHtml(c.notes)}</div>` : ''}<div style="margin-top:0.5rem;"><strong>Total purchases:</strong> ${formatLKR(total)} (${purchases.length} order${purchases.length !== 1 ? 's' : ''})</div></div><div class="table-scroll"><table style="min-width: 380px;"><thead><tr><th>Channel</th><th>Product</th><th>Qty</th><th>Total</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+      const rows = !purchases.length ? `<tr><td colspan="4" style="text-align:center;color:#888;">No purchases yet</td></tr>` : purchases.slice().reverse().map(s => `<tr><td>${escapeHtml(s.invoiceNumber || '—')}</td><td>${escapeHtml(s.product)}</td><td>${s.qty}</td><td>${formatLKR(s.total)}</td></tr>`).join('');
+      modalBody.innerHTML = `<div style="margin-bottom: 1rem; line-height: 1.7; font-size: 0.88rem; color: #526477;"><div><strong>Phone:</strong> ${escapeHtml(c.phone || '—')}</div>${c.email ? `<div><strong>Email:</strong> ${escapeHtml(c.email)}</div>` : ''}${c.address ? `<div><strong>Address:</strong> ${escapeHtml(c.address)}</div>` : ''}${c.notes ? `<div><strong>Notes:</strong> ${escapeHtml(c.notes)}</div>` : ''}<div style="margin-top:0.5rem;"><strong>Total purchases:</strong> ${formatLKR(total)} (${purchases.length} order${purchases.length !== 1 ? 's' : ''})</div></div><div class="table-scroll"><table style="min-width: 380px;"><thead><tr><th>Invoice</th><th>Product</th><th>Qty</th><th>Total</th></tr></thead><tbody>${rows}</tbody></table></div>`;
       modalSave.textContent = 'Close'; modalSave.classList.remove('danger'); modalSave.onclick = () => closeModal(); modalCancel.style.display = 'none'; openModal();
     }
-
+    // UPDATED: Sale edit now updates journal via saleId
     function openSaleModal(idx) {
       const s = salesLog[idx]; if (!s) return;
       let prod = products.find(p => p.id === s.productId); if (!prod) prod = products.find(p => p.name === s.product);
       const clientOpts = `<option value="">— No client —</option>` + clients.map(c => `<option value="${c.id}" ${c.id === s.clientId ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('');
       modalTitle.textContent = 'Edit Sale';
-      modalBody.innerHTML = `<div class="form-group"><label>Product</label><input type="text" value="${escapeAttr(s.product)}" disabled></div><div class="form-group"><label>Channel</label><input type="text" value="${escapeAttr(s.channel)}" disabled></div><div class="form-group"><label>Client (optional)</label><select id="f_client">${clientOpts}</select></div><div class="form-row"><div class="form-group"><label>Quantity</label><input id="f_qty" type="number" value="${s.qty}" min="1" step="1" inputmode="numeric"></div><div class="form-group"><label>Unit Price (LKR)</label><input id="f_price" type="number" value="${s.unitPrice}" step="0.01" inputmode="decimal"></div></div><div class="small-note">Stock adjusts automatically.</div>`;
+      modalBody.innerHTML = `<div class="form-row"><div class="form-group"><label>Invoice #</label><input id="f_invoice" type="text" value="${escapeAttr(s.invoiceNumber || '')}" placeholder="e.g. INV-2026-001"></div></div><div class="form-group"><label>Product</label><input type="text" value="${escapeAttr(s.product)}" disabled></div><div class="form-group"><label>Channel</label><input type="text" value="${escapeAttr(s.channel)}" disabled></div><div class="form-group"><label>Client (optional)</label><select id="f_client">${clientOpts}</select></div><div class="form-row"><div class="form-group"><label>Quantity</label><input id="f_qty" type="number" value="${s.qty}" min="1" step="1" inputmode="numeric"></div><div class="form-group"><label>Unit Price (LKR)</label><input id="f_price" type="number" value="${s.unitPrice}" step="0.01" inputmode="decimal"></div></div><div class="small-note">${s.saleId ? 'Stock and journal will adjust automatically.' : 'Note: this sale has no linked journal entry (created before the sync feature). Editing it will not update accounting — a discrepancy warning will appear until you fix it.'}</div>`;
       modalSave.onclick = () => {
+        const newInvoice = (document.getElementById('f_invoice').value || '').trim();
         const newQty = parseInt(document.getElementById('f_qty').value) || 0, newPrice = parseFloat(document.getElementById('f_price').value) || 0, newClientId = document.getElementById('f_client').value || null;
         if (newQty <= 0) { showToast('Quantity must be positive', true); return; }
         if (newPrice < 0) { showToast('Price cannot be negative', true); return; }
+        if (newInvoice && invoiceNumberExists(newInvoice, idx)) { showToast('Invoice number already used by another sale or quotation', true); return; }
         if (prod) { if (newQty > s.qty) { const extra = newQty - s.qty; if (prod.stock < extra) { showToast(`Insufficient stock. Only ${prod.stock + s.qty} available.`, true); return; } } prod.stock = prod.stock + s.qty - newQty; }
         const newClient = newClientId ? clients.find(c => c.id === newClientId) : null;
-        s.qty = newQty; s.unitPrice = newPrice; s.total = round2(newQty * newPrice); s.clientId = newClientId; s.client = newClient ? newClient.name : '';
+        const newTotal = round2(newQty * newPrice);
+        // Update sale record
+        if (newInvoice) s.invoiceNumber = newInvoice;
+        s.qty = newQty; s.unitPrice = newPrice; s.total = newTotal; s.clientId = newClientId; s.client = newClient ? newClient.name : '';
+        // Update journal entries linked to this sale
+        if (s.saleId && prod) {
+          // Remove old journal entries for this sale
+          journal = journal.filter(je => je.saleId !== s.saleId);
+          // Create new entry with updated amounts
+          const newRevenue = round2(newQty * newPrice);
+          const newCost = round2(newQty * productUnitCost(prod));
+          const invPart = s.invoiceNumber ? ` [${s.invoiceNumber}]` : '';
+          const desc = newClient ? `${s.channel} sale${invPart} to ${newClient.name}: ${newQty} × ${prod.name}` : `${s.channel} sale${invPart}: ${newQty} × ${prod.name} @ ${formatLKR(newPrice)}`;
+          const entries = [{ account: 'Cash', debit: newRevenue, credit: 0 }, { account: 'Sales Revenue', debit: 0, credit: newRevenue }];
+          if (newCost > 0) entries.push({ account: 'Cost of Goods Sold', debit: newCost, credit: 0 }, { account: 'Finished Goods Inventory', debit: 0, credit: newCost });
+          journal.push({ id: genId('je'), date: s.date, saleId: s.saleId, description: desc, entries });
+        }
         renderAll(); closeModal(); showToast('Sale updated');
       };
       openModal();
     }
-
     function deleteRaw(id) { const r = rawSpices.find(x => x.id === id); if (!r) return; const usedIn = products.filter(p => p.recipe && p.recipe.some(rc => rc.materialId === id)); let extra = ''; if (usedIn.length > 0) extra = `<br><br><b style="color:#a6690e;">Warning:</b> ${usedIn.length} product${usedIn.length > 1 ? 's use' : ' uses'} this material in the recipe.`; showConfirm('Delete Item', `Delete "<b>${escapeHtml(r.name)}</b>"?${extra}`, 'Delete', () => { rawSpices = rawSpices.filter(x => x.id !== id); renderAll(); showToast('Deleted'); }); }
     function deleteProduct(id) { const p = products.find(x => x.id === id); if (!p) return; showConfirm('Delete Product', `Delete "<b>${escapeHtml(p.name)}</b>"?`, 'Delete', () => { products = products.filter(x => x.id !== id); renderAll(); showToast('Deleted'); }); }
     function deleteUnit(name) { const usedBy = rawSpices.filter(r => r.unit === name).length + products.filter(p => p.unit === name).length; if (usedBy > 0) { showToast(`Cannot delete: ${usedBy} item(s) use "${name}"`, true); return; } showConfirm('Delete Unit', `Delete unit "<b>${escapeHtml(name)}</b>"?`, 'Delete', () => { units = units.filter(u => u !== name); renderAll(); showToast('Deleted'); }); }
@@ -792,7 +1069,7 @@
     document.addEventListener('click', (e) => {
       const subBtn = e.target.closest('.sub-tab-btn');
       if (subBtn) { const subtab = subBtn.dataset.subtab; document.querySelectorAll('.sub-tab-btn').forEach(b => b.classList.toggle('active', b === subBtn)); document.querySelectorAll('.sub-panel').forEach(p => p.classList.toggle('active', p.id === 'subtab-' + subtab)); return; }
-      const btn = e.target.closest('button[data-action]'); if (!btn) return;
+      const btn = e.target.closest('button[data-action], a[data-action]'); if (!btn) return;
       const action = btn.dataset.action;
       if (action === 'edit-raw') { e.preventDefault(); openRawModal(btn.dataset.id); }
       else if (action === 'del-raw') { e.preventDefault(); deleteRaw(btn.dataset.id); }
@@ -803,6 +1080,7 @@
       else if (action === 'edit-unit') { e.preventDefault(); openUnitModal(btn.dataset.unit); }
       else if (action === 'del-unit') { e.preventDefault(); deleteUnit(btn.dataset.unit); }
       else if (action === 'edit-sale') { e.preventDefault(); openSaleModal(parseInt(btn.dataset.idx, 10)); }
+      else if (action === 'view-invoice') { e.preventDefault(); openInvoiceViewModal(parseInt(btn.dataset.idx, 10)); }
       else if (action === 'edit-selected-product') { e.preventDefault(); const sel = document.getElementById(btn.dataset.target); if (sel && sel.value) openProductModal(sel.value); else showToast('No product selected', true); }
       else if (action === 'add-raw-item') { e.preventDefault(); openRawModal(null, 'raw'); }
       else if (action === 'add-packaging-item') { e.preventDefault(); openRawModal(null, 'packaging'); }
@@ -810,15 +1088,20 @@
       else if (action === 'view-client') { e.preventDefault(); openClientView(btn.dataset.id); }
       else if (action === 'edit-client') { e.preventDefault(); openClientModal(btn.dataset.id); }
       else if (action === 'del-client') { e.preventDefault(); deleteClient(btn.dataset.id); }
+      else if (action === 'view-quote') { e.preventDefault(); openQuoteViewModal(btn.dataset.id); }
+      else if (action === 'edit-quote') { e.preventDefault(); openQuoteModal(btn.dataset.id); }
+      else if (action === 'convert-quote') { e.preventDefault(); convertQuoteToSale(btn.dataset.id); }
+      else if (action === 'del-quote') { e.preventDefault(); deleteQuote(btn.dataset.id); }
     });
 
     document.getElementById('addRawBtn').addEventListener('click', () => openRawModal());
     document.getElementById('addProductBtn').addEventListener('click', () => openProductModal());
     document.getElementById('addUnitBtn').addEventListener('click', () => openUnitModal());
     document.getElementById('addClientBtn').addEventListener('click', () => openClientModal());
+    document.getElementById('addQuoteBtn').addEventListener('click', () => openQuoteModal());
 
     function exportData() {
-      const data = { version: 5, exportedAt: new Date().toISOString(), rawSpices, products, units, salesLog, journal, clients };
+      const data = { version: 5, exportedAt: new Date().toISOString(), rawSpices, products, units, salesLog, journal, clients, quotations };
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a'); a.href = url; a.download = `dinsara-products-backup-${new Date().toISOString().slice(0,10)}.json`;
@@ -830,25 +1113,25 @@
       const file = e.target.files[0]; e.target.value = ''; if (!file) return;
       const reader = new FileReader();
       reader.onload = (ev) => {
-        try { const d = migrate(JSON.parse(ev.target.result)); showConfirm('Import Backup', `Import <b>${d.rawSpices.length}</b> raw/packaging items, <b>${d.products.length}</b> products, <b>${d.clients.length}</b> clients, <b>${d.units.length}</b> units?<br>Current data will be replaced.`, 'Import', () => { rawSpices = d.rawSpices; products = d.products; units = d.units; salesLog = d.salesLog; clients = d.clients; if (Array.isArray(d.journal) && d.journal.length > 0) journal = d.journal; else { journal = []; const op = createOpeningEntry(); if (op) journal.push(op); } renderAll(); showToast('Import successful'); }); }
+        try { const d = migrate(JSON.parse(ev.target.result)); showConfirm('Import Backup', `Import <b>${d.rawSpices.length}</b> raw/packaging items, <b>${d.products.length}</b> products, <b>${d.clients.length}</b> clients, <b>${d.units.length}</b> units, <b>${d.quotations.length}</b> quotes?<br>Current data will be replaced.`, 'Import', () => { rawSpices = d.rawSpices; products = d.products; units = d.units; salesLog = d.salesLog; clients = d.clients; quotations = d.quotations; if (Array.isArray(d.journal) && d.journal.length > 0) journal = d.journal; else { journal = []; const op = createOpeningEntry(); if (op) journal.push(op); } refreshInvoiceFields(true); renderAll(); showToast('Import successful'); }); }
         catch (err) { showToast('Import failed: ' + err.message, true); }
       };
       reader.readAsText(file);
     });
     document.getElementById('resetBtn').addEventListener('click', () => {
-      showConfirm('Reset to Defaults', 'Reset <b>ALL</b> data to defaults?<br>This erases your products, raw materials, clients, sales and journal.', 'Reset', () => {
+      showConfirm('Reset to Defaults', 'Reset <b>ALL</b> data to defaults?<br>This erases your products, raw materials, clients, sales, quotes and journal.', 'Reset', () => {
         rawSpices = DEFAULT_RAW.map(r => ({ ...clone(r), id: r.id || genId('raw') }));
         products = DEFAULT_PRODUCTS.map(p => ({ ...clone(p), id: p.id || genId('prod') }));
         clients = DEFAULT_CLIENTS.map(c => ({ ...clone(c), id: c.id || genId('cli') }));
-        units = [...DEFAULT_UNITS]; salesLog = []; journal = [];
+        units = [...DEFAULT_UNITS]; salesLog = []; journal = []; quotations = [];
         const op = createOpeningEntry(); if (op) journal.push(op);
-        renderAll(); showToast('Data reset');
+        refreshInvoiceFields(true); renderAll(); showToast('Data reset');
       });
     });
 
     const menuBtn = document.getElementById('menuBtn'), menuDrawer = document.getElementById('menuDrawer'), menuOverlay = document.getElementById('menuOverlay');
     const menuItems = document.querySelectorAll('#menuList li'), panels = document.querySelectorAll('.panel');
-    function openMenu() { menuDrawer.classList.add('open'); menuOverlay.classList.add('open'); }
+    function openMenu() { menuDrawer.classList.add('open'); menuOverlay.classList.add('open'); updateSaveStatus(); }
     function closeMenu() { menuDrawer.classList.remove('open'); menuOverlay.classList.remove('open'); }
     menuBtn.addEventListener('click', openMenu); menuOverlay.addEventListener('click', closeMenu);
     function showTab(tabName) { panels.forEach(p => p.classList.toggle('active', p.id === tabName)); menuItems.forEach(m => m.classList.toggle('active', m.getAttribute('data-tab') === tabName)); closeMenu(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
@@ -880,7 +1163,8 @@
       document.getElementById('gdriveSignOutBtn')?.addEventListener('click', gdriveSignOut);
       document.getElementById('undoBtn').addEventListener('click', undo);
       document.getElementById('redoBtn').addEventListener('click', redo);
-      renderAll(); updateHistoryButtons(); updateOnlineStatus();
+      refreshInvoiceFields(true);
+      renderAll(); updateHistoryButtons(); updateOnlineStatus(); updateSaveStatus();
     });
   </script>
 </body>
