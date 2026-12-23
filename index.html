@@ -92,6 +92,7 @@
     .btn.danger:active { background: #922; }
     .btn.google { background: #fff; color: #444; border: 1px solid #ddd; }
     .btn.google:active { background: #f5f5f5; }
+    .btn.big-link { padding: 1rem 1.6rem; font-size: 1.05rem; border-radius: 12px; box-shadow: 0 4px 12px rgba(66,133,244,0.25); }
     .row-actions { display: flex; gap: 0.3rem; }
     .icon-btn { background: transparent; border: 1px solid #cddae9; border-radius: 8px; width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; color: #526477; font-size: 0.85rem; transition: 0.15s; flex-shrink: 0; }
     .icon-btn:active { background: #f0f6f0; }
@@ -152,6 +153,37 @@
     .badge.packaging { background: #f0e3f0; color: #6a2c6e; }
     .discrepancy-bar { display: none; margin-bottom: 1rem; padding: 0.9rem 1.1rem; background: #f8e0e0; color: #b33; border-radius: 12px; border-left: 5px solid #b33; font-size: 0.85rem; font-weight: 600; line-height: 1.6; }
     .discrepancy-bar.show { display: block; }
+
+    /* Google Drive hero card */
+    .gdrive-hero { background: linear-gradient(135deg, #e6f2ff 0%, #f0f8ff 100%); border-radius: 14px; padding: 1.4rem 1.2rem; border-left: 5px solid #4285f4; margin-bottom: 1rem; text-align: center; }
+    .gdrive-hero .hicon { font-size: 2.6rem; color: #4285f4; margin-bottom: 0.6rem; display: block; }
+    .gdrive-hero h3 { font-size: 1.15rem; color: #1e3a2f; margin-bottom: 0.3rem; border: none; padding: 0; }
+    .gdrive-hero p { font-size: 0.82rem; color: #526477; margin-bottom: 1rem; line-height: 1.5; }
+    .gdrive-hero .hero-btn { background: #4285f4; color: white; padding: 0.9rem 1.6rem; border-radius: 10px; font-size: 1rem; font-weight: 700; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 0.5rem; box-shadow: 0 4px 14px rgba(66,133,244,0.35); transition: 0.2s; }
+    .gdrive-hero .hero-btn:hover { background: #3367d6; }
+    .gdrive-hero .hero-btn:active { transform: scale(0.97); }
+    .gdrive-hero .hero-btn i { font-size: 1.1rem; }
+    .gdrive-hero.linked { background: linear-gradient(135deg, #e6f4ea 0%, #f0f8f2 100%); border-left-color: #34a853; }
+    .gdrive-hero.linked .hicon { color: #34a853; }
+    .gdrive-hero.linked .hero-btn { background: #34a853; box-shadow: 0 4px 14px rgba(52,168,83,0.35); }
+    .gdrive-hero.linked .hero-btn:hover { background: #2a8a42; }
+
+    /* Setup wizard overlay */
+    .wizard-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: none; align-items: center; justify-content: center; z-index: 2500; padding: 1rem; }
+    .wizard-overlay.open { display: flex; }
+    .wizard-box { background: white; border-radius: 16px; max-width: 500px; width: 100%; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.4); }
+    .wizard-head { padding: 1.2rem 1.2rem 0.8rem; border-bottom: 2px solid #f0e3c9; display: flex; justify-content: space-between; align-items: center; }
+    .wizard-head h3 { font-size: 1.15rem; color: #1e3a2f; }
+    .wizard-body { padding: 1rem 1.2rem; }
+    .wizard-body p { font-size: 0.85rem; color: #526477; line-height: 1.6; margin-bottom: 0.7rem; }
+    .wizard-body ol { padding-left: 1.3rem; margin-bottom: 0.9rem; font-size: 0.85rem; color: #526477; line-height: 1.7; }
+    .wizard-body ol li { margin-bottom: 0.3rem; }
+    .wizard-body code { background: #f3f7fb; padding: 0.15rem 0.4rem; border-radius: 4px; font-size: 0.8rem; color: #1e3a2f; }
+    .wizard-body input { margin-top: 0.3rem; }
+    .wizard-foot { padding: 0.8rem 1.2rem 1.2rem; display: flex; gap: 0.6rem; justify-content: flex-end; border-top: 1px solid #e9eef4; }
+    .wizard-foot .btn { width: auto; flex: 1; }
+    @media (min-width: 600px) { .wizard-foot .btn { flex: 0 0 auto; } }
+
     @media print {
       body { background: white !important; padding: 0 !important; }
       .app-container { display: none !important; }
@@ -186,10 +218,7 @@
         <li data-tab="accounting"><i class="fas fa-file-invoice-dollar"></i> Accounting</li>
         <li data-tab="manage"><i class="fas fa-cog"></i> Manage</li>
       </ul>
-      <div class="menu-footer">
-        All data saved on this device. Works offline.
-        <span class="save-status" id="saveStatus">Not saved yet</span>
-      </div>
+      <div class="menu-footer">All data saved on this device. Works offline.<span class="save-status" id="saveStatus">Not saved yet</span></div>
     </aside>
     <div class="main-content">
       <div id="inventory" class="panel active">
@@ -241,7 +270,6 @@
       </div>
       <div id="sales" class="panel">
         <div class="page-title"><i class="fas fa-shopping-cart"></i><div>Sales <span class="subtitle">Wholesale & outlet sales with invoices</span></div></div>
-        <!-- NEW: Sales summary card -->
         <div class="card" id="salesSummaryCard">
           <h3><i class="fas fa-chart-line"></i> Sales Summary</h3>
           <div class="account-summary">
@@ -339,16 +367,29 @@
       </div>
       <div id="manage" class="panel">
         <div class="page-title"><i class="fas fa-cog"></i><div>Manage <span class="subtitle">Add, edit or remove items, prices, units and recipes</span></div></div>
-        <div class="card">
-          <h3><i class="fas fa-cloud"></i> Google Drive Sync</h3>
-          <div class="small-note" style="margin-bottom: 0.9rem;">Sign in with your Google account to keep all devices in sync. Your data is stored in a hidden app folder in your Google Drive.</div>
-          <div id="gdriveStatus" style="background: #f3f7fb; border-radius: 10px; padding: 0.8rem 1rem; margin-bottom: 0.9rem; font-size: 0.85rem; color: #3f5568; border-left: 4px solid #99b88b;">Not signed in to Google Drive.</div>
-          <div class="form-row" style="margin-bottom: 0.5rem;">
-            <button class="btn google" id="gdriveSignInBtn" style="flex: 1;"><i class="fab fa-google"></i> Sign in with Google</button>
-            <button class="btn" id="gdriveSyncBtn" style="flex: 1;" disabled><i class="fas fa-sync"></i> Sync Now</button>
-          </div>
-          <button class="btn secondary" id="gdriveSignOutBtn" style="display: none; margin-top: 0.5rem;"><i class="fas fa-sign-out-alt"></i> Sign out of Google Drive</button>
+
+        <!-- ============ NEW: GOOGLE DRIVE HERO CARD ============ -->
+        <div class="gdrive-hero" id="gdriveHero">
+          <i class="fas fa-cloud-upload-alt hicon"></i>
+          <h3 id="gdriveHeroTitle">Sync across all your devices</h3>
+          <p id="gdriveHeroDesc">Link your Google Drive once — your products, sales, clients and journal will sync to every device you sign in on.</p>
+          <button class="hero-btn" id="gdriveHeroBtn"><i class="fab fa-google"></i> Link Google Drive</button>
+          <div class="small-note" id="gdriveHeroNote" style="margin-top: 0.8rem;"></div>
         </div>
+        <!-- ============ END HERO CARD ============ -->
+
+        <!-- Google Drive details card (shown when linked, for sync / unlink / open) -->
+        <div class="card" id="gdriveDetailsCard" style="display: none;">
+          <h3><i class="fas fa-cloud"></i> Google Drive Sync</h3>
+          <div id="gdriveStatus" style="padding: 0.9rem 1.1rem; border-radius: 12px; margin-bottom: 0.9rem; font-size: 0.85rem;"></div>
+          <div class="form-row" style="margin-bottom: 0.5rem;">
+            <button class="btn" id="gdriveSyncBtn" style="flex: 1;"><i class="fas fa-sync"></i> Sync Now</button>
+            <button class="btn secondary" id="gdriveOpenBtn" style="flex: 1;"><i class="fas fa-external-link-alt"></i> Open in Drive</button>
+          </div>
+          <button class="btn secondary" id="gdriveSignOutBtn" style="width: auto;"><i class="fas fa-unlink"></i> Unlink Google Drive</button>
+          <div class="small-note" id="gdriveDetail" style="margin-top: 0.5rem;"></div>
+        </div>
+
         <div class="card">
           <div class="card-header"><h3><i class="fas fa-seedling"></i> Raw Materials & Packaging</h3><button class="btn small" id="addRawBtn"><i class="fas fa-plus"></i> Add</button></div>
           <div class="table-scroll"><table style="min-width: 560px;"><thead><tr><th>Name</th><th>Type</th><th>Stock</th><th>Cost/unit</th><th>Actions</th></tr></thead><tbody id="manageRawBody"></tbody></table></div>
@@ -374,6 +415,8 @@
       </div>
     </div>
   </div>
+
+  <!-- Modal (for edits) -->
   <div class="modal-overlay" id="modalOverlay">
     <div class="modal">
       <div class="modal-header"><h3 id="modalTitle">Edit</h3><button class="modal-close" id="modalClose" aria-label="Close">×</button></div>
@@ -381,6 +424,16 @@
       <div class="modal-footer"><button class="btn secondary" id="modalCancel">Cancel</button><button class="btn" id="modalSave">Save</button></div>
     </div>
   </div>
+
+  <!-- NEW: Setup wizard -->
+  <div class="wizard-overlay" id="wizardOverlay">
+    <div class="wizard-box">
+      <div class="wizard-head"><h3>One-time Google Drive Setup</h3><button class="modal-close" id="wizardClose" aria-label="Close">×</button></div>
+      <div class="wizard-body" id="wizardBody"></div>
+      <div class="wizard-foot"><button class="btn secondary" id="wizardCancel">Cancel</button><button class="btn" id="wizardSave">Save & Continue</button></div>
+    </div>
+  </div>
+
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script>
     const DEFAULT_UNITS = ['kg', 'g', 'pack', 'pcs', 'bottle'];
@@ -407,10 +460,11 @@
       { id: 'cli_nimal', name: 'Nimal Silva', phone: '0712345678', email: '', address: 'Kandy', type: 'retail', notes: '' }
     ];
     const STORAGE_KEY = 'ceylonSpiceERP_v5';
-    const GOOGLE_CLIENT_ID = 'YOUR_CLIENT_ID_HERE.apps.googleusercontent.com';
+    const GOOGLE_CLIENT_ID_STORAGE = 'ceylonSpiceERP_googleClientId';
     const SYNC_FILE_NAME = 'dinsara-sync.json';
     const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
     const UNDO_STORAGE_KEY = 'ceylonSpiceERP_undo_v1';
+
     let rawSpices = [], products = [], units = [...DEFAULT_UNITS], salesLog = [], journal = [], clients = [], quotations = [];
     let editingRecipe = [], editingQuote = null, _pendingClientSelectId = null;
     let gdriveToken = null, gdriveTokenClient = null, gdriveFileId = null, gdriveSignedIn = false;
@@ -426,43 +480,34 @@
     function detectType(r) { const n = (r.name || '').toLowerCase(); if (/\b(packet|label|pouch|bag|box|bottle|jar|poly|polythene)\b/.test(n)) return 'packaging'; if (r.unit === 'kg' || r.unit === 'g') return 'raw'; if (r.unit === 'pcs') return 'packaging'; return 'raw'; }
     function productUnitCost(p) { if (!p.recipe || !p.recipe.length) return 0; return p.recipe.reduce((s, e) => { const m = rawSpices.find(r => r.id === e.materialId); return s + (m ? e.qtyPerUnit * m.costPerUnit : 0); }, 0); }
 
-    // ============ INVOICE / QUOTE NUMBERING ============
+    // ============ CLIENT ID — stored in localStorage, no code editing needed ============
+    function getGoogleClientId() {
+      let stored = null;
+      try { stored = localStorage.getItem(GOOGLE_CLIENT_ID_STORAGE); } catch (e) {}
+      if (stored && stored.trim().length > 10) return stored.trim();
+      // Fallback: check the constant (in case user edited the code directly)
+      if (typeof GOOGLE_CLIENT_ID !== 'undefined' && GOOGLE_CLIENT_ID.indexOf('YOUR_CLIENT_ID_HERE') === -1) return GOOGLE_CLIENT_ID;
+      return null;
+    }
+    function saveGoogleClientId(id) {
+      try { localStorage.setItem(GOOGLE_CLIENT_ID_STORAGE, id.trim()); } catch (e) {}
+    }
+
     function generateInvoiceNumber() {
       const year = new Date().getFullYear(), prefix = `INV-${year}-`;
       let maxNum = 0;
-      for (const s of salesLog) {
-        const inv = s.invoiceNumber ? String(s.invoiceNumber) : '';
-        if (inv.startsWith(prefix)) { const n = parseInt(inv.slice(prefix.length), 10); if (!isNaN(n) && n > maxNum) maxNum = n; }
-      }
+      for (const s of salesLog) { const inv = s.invoiceNumber ? String(s.invoiceNumber) : ''; if (inv.startsWith(prefix)) { const n = parseInt(inv.slice(prefix.length), 10); if (!isNaN(n) && n > maxNum) maxNum = n; } }
       return prefix + String(maxNum + 1).padStart(3, '0');
     }
     function generateQuoteNumber() {
       const year = new Date().getFullYear(), prefix = `Q-${year}-`;
       let maxNum = 0;
-      for (const q of quotations) {
-        if (q.quoteNumber && q.quoteNumber.startsWith(prefix)) { const n = parseInt(q.quoteNumber.slice(prefix.length), 10); if (!isNaN(n) && n > maxNum) maxNum = n; }
-      }
+      for (const q of quotations) { if (q.quoteNumber && q.quoteNumber.startsWith(prefix)) { const n = parseInt(q.quoteNumber.slice(prefix.length), 10); if (!isNaN(n) && n > maxNum) maxNum = n; } }
       return prefix + String(maxNum + 1).padStart(3, '0');
     }
-    function refreshInvoiceFields(force = false) {
-      const next = generateInvoiceNumber();
-      const w = document.getElementById('wholesaleInvoice'), o = document.getElementById('outletInvoice');
-      if (w && (force || !w.value.trim())) w.value = next;
-      if (o && (force || !o.value.trim())) o.value = next;
-    }
-    // Checks: invoice # must not clash with another invoice OR any quote; same for quote #
-    function invoiceNumberExists(num, excludeSaleIdx) {
-      if (!num) return false;
-      if (salesLog.some((s, i) => i !== excludeSaleIdx && s.invoiceNumber === num)) return true;
-      if (quotations.some(q => q.quoteNumber === num)) return true;
-      return false;
-    }
-    function quoteNumberExists(num, excludeQuoteId) {
-      if (!num) return false;
-      if (quotations.some(q => q.id !== excludeQuoteId && q.quoteNumber === num)) return true;
-      if (salesLog.some(s => s.invoiceNumber === num)) return true;
-      return false;
-    }
+    function refreshInvoiceFields(force = false) { const next = generateInvoiceNumber(); const w = document.getElementById('wholesaleInvoice'), o = document.getElementById('outletInvoice'); if (w && (force || !w.value.trim())) w.value = next; if (o && (force || !o.value.trim())) o.value = next; }
+    function invoiceNumberExists(num, excludeSaleIdx) { if (!num) return false; if (salesLog.some((s, i) => i !== excludeSaleIdx && s.invoiceNumber === num)) return true; if (quotations.some(q => q.quoteNumber === num)) return true; return false; }
+    function quoteNumberExists(num, excludeQuoteId) { if (!num) return false; if (quotations.some(q => q.id !== excludeQuoteId && q.quoteNumber === num)) return true; if (salesLog.some(s => s.invoiceNumber === num)) return true; return false; }
 
     function createOpeningEntry() {
       const rawValue = round2(rawSpices.filter(r => r.type !== 'packaging').reduce((s, r) => s + r.stock * r.costPerUnit, 0));
@@ -486,7 +531,6 @@
       if (pkCredit > 0) entries.push({ account: 'Packaging Inventory', debit: 0, credit: pkCredit });
       return { id: genId('je'), date: new Date().toISOString(), description: `Manufactured ${qty} × ${prod.name}`, entries };
     }
-    // NEW: saleId links the journal entry back to the sale so edits can update it
     function createSaleEntry(prod, qty, unitPrice, channel, clientName, invoiceNumber, saleId) {
       const revenue = round2(qty * unitPrice), cost = round2(qty * productUnitCost(prod));
       const invPart = invoiceNumber ? ` [${invoiceNumber}]` : '';
@@ -507,15 +551,7 @@
       if (Array.isArray(d.clients)) d.clients = d.clients.map(c => ({ id: c.id || genId('cli'), name: c.name || 'Unnamed', phone: c.phone || '', email: c.email || '', address: c.address || '', type: c.type || 'wholesale', notes: c.notes || '' })); else d.clients = [];
       if (Array.isArray(d.quotations)) d.quotations = d.quotations.map(q => ({ id: q.id || genId('quote'), quoteNumber: q.quoteNumber || '', clientId: q.clientId || null, clientName: q.clientName || '', date: q.date || '', validUntil: q.validUntil || '', channel: q.channel || 'Wholesale', items: Array.isArray(q.items) ? q.items : [], subtotal: Number(q.subtotal) || 0, discount: Number(q.discount) || 0, total: Number(q.total) || 0, status: q.status || 'draft', notes: q.notes || '', createdAt: q.createdAt || new Date().toISOString(), convertedAt: q.convertedAt || null })); else d.quotations = [];
       const year = new Date().getFullYear();
-      d.salesLog = d.salesLog.map((s, i) => ({
-        ...s,
-        invoiceNumber: s.invoiceNumber || `INV-${year}-${String(i + 1).padStart(3, '0')}`,
-        date: s.date || new Date().toISOString(),
-        clientId: s.clientId || null,
-        client: s.client || '',
-        // Note: do NOT add saleId to old sales — journal entries for them can't be matched
-        saleId: s.saleId || null
-      }));
+      d.salesLog = d.salesLog.map((s, i) => ({ ...s, invoiceNumber: s.invoiceNumber || `INV-${year}-${String(i + 1).padStart(3, '0')}`, date: s.date || new Date().toISOString(), clientId: s.clientId || null, client: s.client || '', saleId: s.saleId || null }));
       return d;
     }
 
@@ -548,19 +584,38 @@
         updateSaveStatus();
       } catch (e) { console.warn('Save failed:', e); }
     }
-    function updateSaveStatus() {
-      const el = document.getElementById('saveStatus');
-      if (!el) return;
-      const now = new Date();
-      el.textContent = '✓ Saved · ' + now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    }
+    function updateSaveStatus() { const el = document.getElementById('saveStatus'); if (!el) return; const now = new Date(); el.textContent = '✓ Saved · ' + now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' }); }
 
+    // ============ GOOGLE DRIVE SYNC (with auto-wizard) ============
     function loadSavedGdriveToken() { try { const saved = localStorage.getItem('gdrive_token'); if (saved) { const obj = JSON.parse(saved); if (obj.token && obj.expiresAt > Date.now()) { gdriveToken = obj.token; gdriveSignedIn = true; } } } catch (e) {} }
     function saveGdriveToken(token, expiresIn) { gdriveToken = token; gdriveSignedIn = true; try { localStorage.setItem('gdrive_token', JSON.stringify({ token, expiresAt: Date.now() + (expiresIn * 1000) - 60000 })); } catch (e) {} }
     function clearGdriveToken() { gdriveToken = null; gdriveSignedIn = false; gdriveFileId = null; try { localStorage.removeItem('gdrive_token'); } catch (e) {} }
-    function initGdriveAuth() { if (typeof google === 'undefined' || !google.accounts) { setTimeout(initGdriveAuth, 500); return; } gdriveTokenClient = google.accounts.oauth2.initTokenClient({ client_id: GOOGLE_CLIENT_ID, scope: DRIVE_SCOPE, callback: (tr) => { if (tr.error) { showToast('Google sign-in failed: ' + tr.error, true); return; } saveGdriveToken(tr.access_token, tr.expires_in); updateGdriveUI(); gdrivePull(); } }); }
-    function gdriveSignIn() { if (!gdriveTokenClient) { showToast('Google library not loaded yet — try again', true); return; } gdriveTokenClient.requestAccessToken({ prompt: 'consent' }); }
-    function gdriveSignOut() { if (gdriveToken) { try { google.accounts.oauth2.revoke(gdriveToken); } catch (e) {} } clearGdriveToken(); updateGdriveUI(); showToast('Signed out of Google Drive'); }
+    function initGdriveAuth() {
+      if (typeof google === 'undefined' || !google.accounts) { setTimeout(initGdriveAuth, 500); return; }
+      const clientId = getGoogleClientId();
+      if (!clientId) { updateGdriveUI(); return; }
+      gdriveTokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: clientId,
+        scope: DRIVE_SCOPE,
+        callback: (tr) => {
+          if (tr.error) {
+            showToast('Google sign-in failed: ' + tr.error, true);
+            updateGdriveUI();
+            return;
+          }
+          saveGdriveToken(tr.access_token, tr.expires_in);
+          updateGdriveUI();
+          gdrivePull();
+        }
+      });
+    }
+    function gdriveSignIn() {
+      const clientId = getGoogleClientId();
+      if (!clientId) { openGoogleSetupWizard(); return; }
+      if (!gdriveTokenClient) { showToast('Google library not loaded yet — try again in a moment', true); return; }
+      gdriveTokenClient.requestAccessToken({ prompt: 'consent' });
+    }
+    function gdriveSignOut() { if (gdriveToken) { try { google.accounts.oauth2.revoke(gdriveToken); } catch (e) {} } clearGdriveToken(); updateGdriveUI(); showToast('Unlinked from Google Drive'); }
     async function gdriveEnsureFile() {
       const q = encodeURIComponent(`name='${SYNC_FILE_NAME}' and 'appDataFolder' in parents and trashed=false`);
       const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,modifiedTime)&spaces=appDataFolder`, { headers: { 'Authorization': 'Bearer ' + gdriveToken } });
@@ -576,18 +631,97 @@
     }
     function getExportPayload() { return { version: 5, exportedAt: new Date().toISOString(), rawSpices, products, units, salesLog, journal, clients, quotations }; }
     async function gdrivePush() {
-      if (!gdriveToken) { showToast('Not signed in to Google Drive', true); return; }
+      if (!gdriveToken) { showToast('Not linked to Google Drive', true); return; }
       try { const fileId = await gdriveEnsureFile(); const payload = JSON.stringify(getExportPayload()); const res = await fetch(`https://www.googleapis.com/upload/drive/v3/files/${fileId}?uploadType=media`, { method: 'PATCH', headers: { 'Authorization': 'Bearer ' + gdriveToken, 'Content-Type': 'application/json' }, body: payload }); if (!res.ok) { if (res.status === 401) { clearGdriveToken(); updateGdriveUI(); } throw new Error('Upload failed: HTTP ' + res.status); } showToast('Synced to Google Drive ✓'); updateGdriveUI(); } catch (e) { showToast('Sync failed: ' + e.message, true); }
     }
     async function gdrivePull() {
-      if (!gdriveToken) { showToast('Not signed in to Google Drive', true); return; }
+      if (!gdriveToken) { showToast('Not linked to Google Drive', true); return; }
       try { const fileId = await gdriveEnsureFile(); const res = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`, { headers: { 'Authorization': 'Bearer ' + gdriveToken } }); if (!res.ok) { if (res.status === 401) { clearGdriveToken(); updateGdriveUI(); } throw new Error('Download failed: HTTP ' + res.status); } const data = await res.json(); if (data && data.rawSpices) { if (_lastSavedState) { undoStack.push(_lastSavedState); if (undoStack.length > MAX_HISTORY) undoStack.shift(); redoStack = []; } rawSpices = data.rawSpices; products = data.products || []; units = data.units || DEFAULT_UNITS; salesLog = data.salesLog || []; journal = data.journal || []; clients = data.clients || []; quotations = data.quotations || []; renderAll(); refreshInvoiceFields(true); showToast('Loaded data from Google Drive ✓'); } else { await gdrivePush(); } updateGdriveUI(); } catch (e) { showToast('Pull failed: ' + e.message, true); }
     }
+
     function updateGdriveUI() {
-      const statusEl = document.getElementById('gdriveStatus'), signInBtn = document.getElementById('gdriveSignInBtn'), syncBtn = document.getElementById('gdriveSyncBtn'), signOutBtn = document.getElementById('gdriveSignOutBtn');
-      if (!statusEl) return;
-      if (gdriveSignedIn && gdriveToken) { statusEl.innerHTML = `<span style="color:#2a6b3b; font-weight:600;">✓ Signed in to Google Drive</span><br><span style="font-size:0.75rem; color:#6a7f95;">Your data is synced to a hidden app folder in your Google Drive.</span>`; signInBtn.style.display = 'none'; syncBtn.disabled = false; signOutBtn.style.display = ''; }
-      else { statusEl.innerHTML = 'Not signed in to Google Drive.'; signInBtn.style.display = ''; syncBtn.disabled = true; signOutBtn.style.display = 'none'; }
+      const hero = document.getElementById('gdriveHero');
+      const heroTitle = document.getElementById('gdriveHeroTitle');
+      const heroDesc = document.getElementById('gdriveHeroDesc');
+      const heroBtn = document.getElementById('gdriveHeroBtn');
+      const heroNote = document.getElementById('gdriveHeroNote');
+      const detailsCard = document.getElementById('gdriveDetailsCard');
+      const statusEl = document.getElementById('gdriveStatus');
+      const syncBtn = document.getElementById('gdriveSyncBtn');
+      const openBtn = document.getElementById('gdriveOpenBtn');
+      const signOutBtn = document.getElementById('gdriveSignOutBtn');
+
+      const configured = !!getGoogleClientId();
+      if (gdriveSignedIn && gdriveToken) {
+        // LINKED
+        hero.className = 'gdrive-hero linked';
+        heroTitle.textContent = '✓ Linked to Google Drive';
+        heroDesc.textContent = 'Your data is syncing to a hidden app folder in your Google Drive. Tap "Sync Now" below to push or pull changes anytime.';
+        heroBtn.innerHTML = '<i class="fas fa-check-circle"></i> Linked ✓';
+        heroBtn.style.opacity = '0.7';
+        heroNote.textContent = 'Use the Sync Now button below to keep devices in sync.';
+        detailsCard.style.display = '';
+        statusEl.style.background = '#e6f4ea'; statusEl.style.borderLeft = '4px solid #34a853'; statusEl.style.color = '#1e6b3a';
+        statusEl.innerHTML = `<strong><i class="fas fa-check-circle"></i> Connected</strong><br><span style="font-size:0.78rem;">Last sync available. Tap Sync Now to push/pull.</span>`;
+      } else if (configured) {
+        // CONFIGURED BUT NOT LINKED
+        hero.className = 'gdrive-hero';
+        heroTitle.textContent = 'Sync across all your devices';
+        heroDesc.textContent = 'Link your Google Drive once — your products, sales, clients and journal will sync to every device you sign in on.';
+        heroBtn.innerHTML = '<i class="fab fa-google"></i> Link Google Drive';
+        heroBtn.style.opacity = '1';
+        heroNote.textContent = '';
+        detailsCard.style.display = 'none';
+      } else {
+        // NOT CONFIGURED
+        hero.className = 'gdrive-hero';
+        heroTitle.textContent = 'Sync across all your devices';
+        heroDesc.textContent = 'Tap the button below — you will be guided through a one-time Google Cloud setup (takes about 2 minutes). After that, one tap links your Google Drive on any device.';
+        heroBtn.innerHTML = '<i class="fab fa-google"></i> Set Up & Link Google Drive';
+        heroBtn.style.opacity = '1';
+        heroNote.textContent = 'You will need: a Google account, and your app URL (' + window.location.origin + window.location.pathname + ')';
+        detailsCard.style.display = 'none';
+      }
+    }
+
+    function gdriveOpenInDrive() { if (!gdriveFileId) { showToast('Sync first to create the file', true); return; } window.open(`https://drive.google.com/file/d/${gdriveFileId}/view`, '_blank'); }
+
+    // ============ GOOGLE SETUP WIZARD ============
+    function openGoogleSetupWizard() {
+      const overlay = document.getElementById('wizardOverlay');
+      const body = document.getElementById('wizardBody');
+      const myUrl = window.location.origin + window.location.pathname;
+      body.innerHTML = `
+        <p>You need a <strong>Google Client ID</strong> once for this app. Here is exactly what to do:</p>
+        <ol>
+          <li>Open <strong>console.cloud.google.com</strong> and sign in with your Google account</li>
+          <li>At the top, tap the project dropdown → <strong>New Project</strong> → name it anything → <strong>Create</strong></li>
+          <li>Left menu → <strong>APIs & Services</strong> → <strong>Library</strong> → search <strong>"Google Drive API"</strong> → tap it → <strong>Enable</strong></li>
+          <li>Left menu → <strong>APIs & Services</strong> → <strong>OAuth consent screen</strong> → choose <strong>External</strong> → <strong>Create</strong> → fill name + email → Save</li>
+          <li>In <strong>Test users</strong>, tap <strong>Add users</strong> → enter <strong>your own Gmail address</strong> → Save</li>
+          <li>Left menu → <strong>Credentials</strong> → <strong>+ Create Credentials</strong> → <strong>OAuth client ID</strong> → <strong>Web application</strong></li>
+          <li><strong>Authorized JavaScript origins</strong> → add:<br><code style="display:block; margin-top:0.3rem; padding:0.4rem; word-break:break-all;">${escapeHtml(window.location.origin)}</code></li>
+          <li>Tap <strong>Create</strong> → copy the <strong>Client ID</strong> (the long string ending in <code>.apps.googleusercontent.com</code>)</li>
+          <li>Paste it below 👇</li>
+        </ol>
+        <label style="display:block; font-size:0.78rem; font-weight:600; color:#3f5568; margin-bottom:0.3rem;">Google Client ID</label>
+        <input id="wizard_clientId" type="text" placeholder="1234567890-abcdef.apps.googleusercontent.com" style="width:100%; padding:0.8rem; border:1px solid #cddae9; border-radius:40px; font-size:0.9rem;">
+        <div class="small-note" style="margin-top:0.5rem;">Paste the full Client ID from step 8. It's saved on this device only.</div>
+      `;
+      overlay.classList.add('open');
+      document.getElementById('wizardSave').onclick = () => {
+        const id = (document.getElementById('wizard_clientId').value || '').trim();
+        if (!id || id.indexOf('apps.googleusercontent.com') === -1) { showToast('Please paste a valid Client ID', true); return; }
+        saveGoogleClientId(id);
+        overlay.classList.remove('open');
+        // Reinitialize auth with the new ID
+        gdriveTokenClient = null;
+        setTimeout(() => { initGdriveAuth(); setTimeout(() => { if (gdriveTokenClient) gdriveSignIn(); else showToast('Still loading Google… tap Link again', false); }, 600); }, 300);
+        updateGdriveUI();
+        showToast('Client ID saved — opening Google sign-in…');
+      };
+      document.getElementById('wizardCancel').onclick = () => overlay.classList.remove('open');
+      document.getElementById('wizardClose').onclick = () => overlay.classList.remove('open');
     }
 
     function renderRawTables() {
@@ -597,35 +731,12 @@
       document.getElementById('mfgRawBody').innerHTML = rawSpices.map(r => `<tr><td>${escapeHtml(r.name)}</td><td><span class="badge ${r.type === 'packaging' ? 'packaging' : 'raw'}">${r.type === 'packaging' ? 'Packaging' : 'Raw'}</span></td><td>${r.stock.toFixed(2)} ${escapeHtml(r.unit)}</td><td>${formatLKR(r.costPerUnit)}</td><td><div class="row-actions"><button class="icon-btn stock" data-action="stock-raw" data-id="${r.id}" title="Add / remove stock"><i class="fas fa-right-left"></i></button><button class="icon-btn" data-action="edit-raw" data-id="${r.id}" title="Edit details"><i class="fas fa-pen"></i></button></div></td></tr>`).join('') || `<tr><td colspan="5" style="text-align:center;color:#888;">None</td></tr>`;
     }
     function renderProductsTables() { document.getElementById('productBody').innerHTML = products.map(p => `<tr><td><strong>${escapeHtml(p.name)}</strong></td><td>${p.stock} ${escapeHtml(p.unit)}</td><td><span class="badge">${escapeHtml(p.unit)}</span></td><td>${formatLKR(p.wholesalePrice)}</td><td>${formatLKR(p.outletPrice)}</td><td><div class="row-actions"><button class="icon-btn stock" data-action="stock-prod" data-id="${p.id}" title="Add / remove stock"><i class="fas fa-right-left"></i></button><button class="icon-btn" data-action="edit-prod" data-id="${p.id}" title="Edit details"><i class="fas fa-pen"></i></button><button class="icon-btn danger" data-action="del-prod" data-id="${p.id}" title="Delete"><i class="fas fa-trash"></i></button></div></td></tr>`).join('') || `<tr><td colspan="6" style="text-align:center;color:#888;">No products — add one in Manage</td></tr>`; }
-    function renderDropdowns() {
-      const prodOpts = products.length ? products.map(p => `<option value="${p.id}">${escapeHtml(p.name)} (stock: ${p.stock} ${escapeHtml(p.unit)})</option>`).join('') : `<option value="">No products — add one in Manage</option>`;
-      document.getElementById('mfgProduct').innerHTML = prodOpts; document.getElementById('wholesaleProduct').innerHTML = prodOpts; document.getElementById('outletProduct').innerHTML = prodOpts;
-      const clientOpts = `<option value="">— No client —</option>` + clients.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
-      ['wholesaleClient', 'outletClient'].forEach(id => { const el = document.getElementById(id); if (!el) return; const prev = el.value; el.innerHTML = clientOpts; if (prev) el.value = prev; });
-    }
+    function renderDropdowns() { const prodOpts = products.length ? products.map(p => `<option value="${p.id}">${escapeHtml(p.name)} (stock: ${p.stock} ${escapeHtml(p.unit)})</option>`).join('') : `<option value="">No products — add one in Manage</option>`; document.getElementById('mfgProduct').innerHTML = prodOpts; document.getElementById('wholesaleProduct').innerHTML = prodOpts; document.getElementById('outletProduct').innerHTML = prodOpts; const clientOpts = `<option value="">— No client —</option>` + clients.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join(''); ['wholesaleClient', 'outletClient'].forEach(id => { const el = document.getElementById(id); if (!el) return; const prev = el.value; el.innerHTML = clientOpts; if (prev) el.value = prev; }); }
     function renderSalesLog() {
       const b = document.getElementById('salesLogBody');
       if (!salesLog.length) { b.innerHTML = `<tr><td colspan="8" style="text-align:center;color:#888;">No sales yet</td></tr>`; return; }
-      b.innerHTML = salesLog.slice().reverse().map((s, revIdx) => {
-        const origIdx = salesLog.length - 1 - revIdx;
-        const cls = s.channel === 'Wholesale' ? 'wholesale-tag' : 'outlet-tag';
-        const dateStr = s.date ? new Date(s.date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: '2-digit' }) : '—';
-        return `<tr>
-          <td><strong>${escapeHtml(s.invoiceNumber || '—')}</strong></td>
-          <td>${dateStr}</td>
-          <td><span class="${cls}">${escapeHtml(s.channel)}</span></td>
-          <td>${escapeHtml(s.client || '—')}</td>
-          <td>${escapeHtml(s.product)}</td>
-          <td>${s.qty}</td>
-          <td>${formatLKR(s.total)}</td>
-          <td><div class="row-actions">
-            <button class="icon-btn view" data-action="view-invoice" data-idx="${origIdx}" title="View invoice"><i class="fas fa-eye"></i></button>
-            <button class="icon-btn" data-action="edit-sale" data-idx="${origIdx}" title="Edit"><i class="fas fa-pen"></i></button>
-          </div></td>
-        </tr>`;
-      }).join('');
+      b.innerHTML = salesLog.slice().reverse().map((s, revIdx) => { const origIdx = salesLog.length - 1 - revIdx; const cls = s.channel === 'Wholesale' ? 'wholesale-tag' : 'outlet-tag'; const dateStr = s.date ? new Date(s.date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: '2-digit' }) : '—'; return `<tr><td><strong>${escapeHtml(s.invoiceNumber || '—')}</strong></td><td>${dateStr}</td><td><span class="${cls}">${escapeHtml(s.channel)}</span></td><td>${escapeHtml(s.client || '—')}</td><td>${escapeHtml(s.product)}</td><td>${s.qty}</td><td>${formatLKR(s.total)}</td><td><div class="row-actions"><button class="icon-btn view" data-action="view-invoice" data-idx="${origIdx}" title="View invoice"><i class="fas fa-eye"></i></button><button class="icon-btn" data-action="edit-sale" data-idx="${origIdx}" title="Edit"><i class="fas fa-pen"></i></button></div></td></tr>`; }).join('');
     }
-    // NEW: sales summary at top of Sales tab
     function updateSalesSummary() {
       const total = round2(salesLog.reduce((s, x) => s + x.total, 0));
       const ws = round2(salesLog.filter(s => s.channel === 'Wholesale').reduce((s, x) => s + x.total, 0));
@@ -634,27 +745,16 @@
       document.getElementById('salesWholesaleValue').textContent = formatLKR(ws);
       document.getElementById('salesOutletValue').textContent = formatLKR(ot);
       document.getElementById('salesCountValue').textContent = salesLog.length;
-      // Discrepancy check: sales log total should match accounting Sales Revenue
       const balances = computeAccountBalances();
       const accountingRevenue = round2((balances['Sales Revenue']?.credit || 0) - (balances['Sales Revenue']?.debit || 0));
       const discrepancy = round2(total - accountingRevenue);
       const bar = document.getElementById('salesDiscrepancyBar');
-      if (Math.abs(discrepancy) > 0.01) {
-        bar.classList.add('show');
-        bar.innerHTML = `<i class="fas fa-exclamation-triangle"></i> <strong>Difference detected</strong><br>Sales log total: ${formatLKR(total)}<br>Accounting revenue: ${formatLKR(accountingRevenue)}<br>Difference: ${formatLKR(Math.abs(discrepancy))} (${discrepancy > 0 ? 'sales log higher' : 'accounting higher'})<br><span style="font-weight:400;">This usually means a sale was edited before its journal entry was linked. Editing a sale now updates the journal automatically. To fix existing discrepancies you can edit the affected sale to force a journal refresh, or use Reset → Import a clean backup.</span>`;
-      } else {
-        bar.classList.remove('show');
-      }
+      if (Math.abs(discrepancy) > 0.01) { bar.classList.add('show'); bar.innerHTML = `<i class="fas fa-exclamation-triangle"></i> <strong>Difference detected</strong><br>Sales log total: ${formatLKR(total)}<br>Accounting revenue: ${formatLKR(accountingRevenue)}<br>Difference: ${formatLKR(Math.abs(discrepancy))}`; } else { bar.classList.remove('show'); }
     }
     function renderQuotations() {
       const b = document.getElementById('quotationsBody'); if (!b) return;
       if (!quotations.length) { b.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#888;">No quotations yet — tap Add Quote</td></tr>`; return; }
-      b.innerHTML = quotations.slice().reverse().map(q => {
-        const statusClass = 'qstatus ' + (q.status || 'draft');
-        const dateStr = q.date ? new Date(q.date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
-        const validStr = q.validUntil ? new Date(q.validUntil).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
-        return `<tr><td><strong>${escapeHtml(q.quoteNumber)}</strong></td><td>${escapeHtml(q.clientName || '—')}</td><td>${dateStr}</td><td>${validStr}</td><td>${formatLKR(q.total || 0)}</td><td><span class="${statusClass}">${escapeHtml((q.status || 'draft').toUpperCase())}</span></td><td><div class="row-actions"><button class="icon-btn view" data-action="view-quote" data-id="${q.id}" title="View"><i class="fas fa-eye"></i></button>${q.status !== 'converted' ? `<button class="icon-btn" data-action="edit-quote" data-id="${q.id}" title="Edit"><i class="fas fa-pen"></i></button>` : ''}${q.status !== 'converted' ? `<button class="icon-btn stock" data-action="convert-quote" data-id="${q.id}" title="Convert to Sale"><i class="fas fa-exchange-alt"></i></button>` : ''}<button class="icon-btn danger" data-action="del-quote" data-id="${q.id}" title="Delete"><i class="fas fa-trash"></i></button></div></td></tr>`;
-      }).join('');
+      b.innerHTML = quotations.slice().reverse().map(q => { const statusClass = 'qstatus ' + (q.status || 'draft'); const dateStr = q.date ? new Date(q.date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'; const validStr = q.validUntil ? new Date(q.validUntil).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'; return `<tr><td><strong>${escapeHtml(q.quoteNumber)}</strong></td><td>${escapeHtml(q.clientName || '—')}</td><td>${dateStr}</td><td>${validStr}</td><td>${formatLKR(q.total || 0)}</td><td><span class="${statusClass}">${escapeHtml((q.status || 'draft').toUpperCase())}</span></td><td><div class="row-actions"><button class="icon-btn view" data-action="view-quote" data-id="${q.id}" title="View"><i class="fas fa-eye"></i></button>${q.status !== 'converted' ? `<button class="icon-btn" data-action="edit-quote" data-id="${q.id}" title="Edit"><i class="fas fa-pen"></i></button>` : ''}${q.status !== 'converted' ? `<button class="icon-btn stock" data-action="convert-quote" data-id="${q.id}" title="Convert to Sale"><i class="fas fa-exchange-alt"></i></button>` : ''}<button class="icon-btn danger" data-action="del-quote" data-id="${q.id}" title="Delete"><i class="fas fa-trash"></i></button></div></td></tr>`; }).join('');
     }
     function renderClientsTable() {
       const b = document.getElementById('clientsBody');
@@ -730,8 +830,6 @@
       msg('mfgMessage', `✔ Manufactured ${qty} × ${prod.name}. Consumed: ${consumed}.`, false);
       renderAll();
     }
-
-    // NEW: sales now include saleId + validate invoice uniqueness against quotes too
     function sellWholesale() {
       const id = document.getElementById('wholesaleProduct').value;
       const qty = parseInt(document.getElementById('wholesaleQty').value) || 0;
@@ -742,7 +840,7 @@
       if (qty <= 0) { msg('wholesaleMsg', 'Quantity must be positive.', true); return; }
       const p = products.find(x => x.id === id); if (!p) { msg('wholesaleMsg', 'Product not found.', true); return; }
       if (p.stock < qty) { msg('wholesaleMsg', `Insufficient stock. Available: ${p.stock} ${p.unit}`, true); return; }
-      if (invoiceNumberExists(invoiceNumber, -1)) { msg('wholesaleMsg', `Number "${escapeHtml(invoiceNumber)}" is already used by another sale or a quotation. Please use a different one.`, true); return; }
+      if (invoiceNumberExists(invoiceNumber, -1)) { msg('wholesaleMsg', `Number "${escapeHtml(invoiceNumber)}" is already used. Please use a different one.`, true); return; }
       const client = clientId ? clients.find(c => c.id === clientId) : null;
       const saleDate = new Date().toISOString();
       const saleId = genId('sale');
@@ -766,7 +864,7 @@
       if (qty <= 0) { msg('outletMsg', 'Quantity must be positive.', true); return; }
       const p = products.find(x => x.id === id); if (!p) { msg('outletMsg', 'Product not found.', true); return; }
       if (p.stock < qty) { msg('outletMsg', `Insufficient stock. Available: ${p.stock} ${p.unit}`, true); return; }
-      if (invoiceNumberExists(invoiceNumber, -1)) { msg('outletMsg', `Number "${escapeHtml(invoiceNumber)}" is already used by another sale or a quotation. Please use a different one.`, true); return; }
+      if (invoiceNumberExists(invoiceNumber, -1)) { msg('outletMsg', `Number "${escapeHtml(invoiceNumber)}" is already used. Please use a different one.`, true); return; }
       const client = clientId ? clients.find(c => c.id === clientId) : null;
       const saleDate = new Date().toISOString();
       const saleId = genId('sale');
@@ -797,27 +895,16 @@
       if (!editingQuote.items.length) { container.innerHTML = '<div class="small-note">No items yet. Tap "Add product".</div>'; return; }
       if (products.length === 0) { container.innerHTML = '<div class="small-note">No products available.</div>'; return; }
       let rows = '';
-      editingQuote.items.forEach((item, idx) => {
-        const prodOpts = products.map(p => `<option value="${escapeAttr(p.id)}" ${p.id === item.productId ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('');
-        const lineTotal = round2((item.qty || 0) * (item.unitPrice || 0));
-        rows += `<tr><td><select data-qitem-idx="${idx}" data-qitem-field="productId" style="padding:0.4rem 0.6rem; font-size:0.8rem; min-width:140px;">${prodOpts}</select></td><td><input data-qitem-idx="${idx}" data-qitem-field="qty" type="number" value="${item.qty}" min="1" step="1" inputmode="numeric" style="padding:0.4rem 0.6rem; font-size:0.8rem; width:60px;"></td><td><input data-qitem-idx="${idx}" data-qitem-field="unitPrice" type="number" value="${item.unitPrice}" step="0.01" min="0" inputmode="decimal" style="padding:0.4rem 0.6rem; font-size:0.8rem; width:90px;"></td><td style="font-weight:600;">${formatLKR(lineTotal)}</td><td><button type="button" class="icon-btn danger" data-qitem-remove="${idx}" title="Remove"><i class="fas fa-xmark"></i></button></td></tr>`;
-      });
+      editingQuote.items.forEach((item, idx) => { const prodOpts = products.map(p => `<option value="${escapeAttr(p.id)}" ${p.id === item.productId ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join(''); const lineTotal = round2((item.qty || 0) * (item.unitPrice || 0)); rows += `<tr><td><select data-qitem-idx="${idx}" data-qitem-field="productId" style="padding:0.4rem 0.6rem; font-size:0.8rem; min-width:140px;">${prodOpts}</select></td><td><input data-qitem-idx="${idx}" data-qitem-field="qty" type="number" value="${item.qty}" min="1" step="1" inputmode="numeric" style="padding:0.4rem 0.6rem; font-size:0.8rem; width:60px;"></td><td><input data-qitem-idx="${idx}" data-qitem-field="unitPrice" type="number" value="${item.unitPrice}" step="0.01" min="0" inputmode="decimal" style="padding:0.4rem 0.6rem; font-size:0.8rem; width:90px;"></td><td style="font-weight:600;">${formatLKR(lineTotal)}</td><td><button type="button" class="icon-btn danger" data-qitem-remove="${idx}" title="Remove"><i class="fas fa-xmark"></i></button></td></tr>`; });
       container.innerHTML = `<div class="table-scroll"><table style="min-width: 420px;"><thead><tr><th>Product</th><th>Qty</th><th>Price</th><th>Total</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`;
     }
     function recalcQuoteTotals() { const el = document.getElementById('q_total'); if (!el || !editingQuote) return; const subtotal = round2(editingQuote.items.reduce((sum, it) => sum + (it.qty || 0) * (it.unitPrice || 0), 0)); el.textContent = formatLKR(round2(subtotal - (editingQuote.discount || 0))); }
     function attachQuoteItemListeners() {
       const container = document.getElementById('quoteItemsEditor'); if (!container || container._qattached) return;
       container._qattached = true;
-      container.addEventListener('change', (e) => {
-        const el = e.target, idx = el.dataset.qitemIdx, field = el.dataset.qitemField; if (idx === undefined) return;
-        const i = parseInt(idx, 10), item = editingQuote.items[i]; if (!item) return;
-        if (field === 'productId') { item.productId = el.value; const prod = products.find(p => p.id === el.value); if (prod) { item.productName = prod.name; item.unit = prod.unit; item.unitPrice = editingQuote.channel === 'Outlet' ? prod.outletPrice : prod.wholesalePrice; } renderQuoteItemsEditor(); recalcQuoteTotals(); }
-        else if (field === 'qty') { item.qty = parseInt(el.value) || 0; const row = el.closest('tr'); if (row) { const cell = row.querySelector('td:nth-child(4)'); if (cell) cell.textContent = formatLKR(round2(item.qty * item.unitPrice)); } recalcQuoteTotals(); }
-        else if (field === 'unitPrice') { item.unitPrice = parseFloat(el.value) || 0; const row = el.closest('tr'); if (row) { const cell = row.querySelector('td:nth-child(4)'); if (cell) cell.textContent = formatLKR(round2((item.qty || 0) * item.unitPrice)); } recalcQuoteTotals(); }
-      });
+      container.addEventListener('change', (e) => { const el = e.target, idx = el.dataset.qitemIdx, field = el.dataset.qitemField; if (idx === undefined) return; const i = parseInt(idx, 10), item = editingQuote.items[i]; if (!item) return; if (field === 'productId') { item.productId = el.value; const prod = products.find(p => p.id === el.value); if (prod) { item.productName = prod.name; item.unit = prod.unit; item.unitPrice = editingQuote.channel === 'Outlet' ? prod.outletPrice : prod.wholesalePrice; } renderQuoteItemsEditor(); recalcQuoteTotals(); } else if (field === 'qty') { item.qty = parseInt(el.value) || 0; const row = el.closest('tr'); if (row) { const cell = row.querySelector('td:nth-child(4)'); if (cell) cell.textContent = formatLKR(round2(item.qty * item.unitPrice)); } recalcQuoteTotals(); } else if (field === 'unitPrice') { item.unitPrice = parseFloat(el.value) || 0; const row = el.closest('tr'); if (row) { const cell = row.querySelector('td:nth-child(4)'); if (cell) cell.textContent = formatLKR(round2((item.qty || 0) * item.unitPrice)); } recalcQuoteTotals(); } });
       container.addEventListener('click', (e) => { const btn = e.target.closest('button[data-qitem-remove]'); if (btn) { editingQuote.items.splice(parseInt(btn.dataset.qitemRemove, 10), 1); renderQuoteItemsEditor(); recalcQuoteTotals(); } });
     }
-    // NEW: quote number is editable and validated against invoices + other quotes
     function openQuoteModal(id) {
       const isEdit = !!id;
       let quote;
@@ -826,7 +913,7 @@
       editingQuote = { id: quote.id, quoteNumber: quote.quoteNumber, clientId: quote.clientId, date: quote.date, validUntil: quote.validUntil, channel: quote.channel || 'Wholesale', items: (quote.items || []).map(it => ({ ...it })), discount: quote.discount || 0, status: quote.status === 'converted' ? 'draft' : (quote.status || 'draft'), notes: quote.notes || '' };
       modalTitle.textContent = isEdit ? 'Edit Quotation' : 'New Quotation';
       const clientOpts = `<option value="">— No client —</option>` + clients.map(c => `<option value="${c.id}" ${c.id === editingQuote.clientId ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('');
-      modalBody.innerHTML = `<div class="form-row"><div class="form-group"><label>Quote # (editable — must be different from invoice numbers)</label><input id="q_quoteNumber" type="text" value="${escapeAttr(editingQuote.quoteNumber)}" placeholder="e.g. Q-2026-001"></div><div class="form-group"><label>Client</label><div class="input-with-btn"><select id="q_client">${clientOpts}</select><button class="icon-btn" type="button" data-action="add-client" data-target="q_client" title="Add new client"><i class="fas fa-plus"></i></button></div></div></div><div class="form-row"><div class="form-group"><label>Date</label><input id="q_date" type="date" value="${editingQuote.date}"></div><div class="form-group"><label>Valid until</label><input id="q_validUntil" type="date" value="${editingQuote.validUntil}"></div></div><div class="form-row"><div class="form-group"><label>Channel (price source)</label><select id="q_channel"><option value="Wholesale" ${editingQuote.channel === 'Wholesale' ? 'selected' : ''}>Wholesale</option><option value="Outlet" ${editingQuote.channel === 'Outlet' ? 'selected' : ''}>Outlet</option></select></div><div class="form-group"><label>Status</label><select id="q_status"><option value="draft" ${editingQuote.status === 'draft' ? 'selected' : ''}>Draft</option><option value="sent" ${editingQuote.status === 'sent' ? 'selected' : ''}>Sent</option><option value="accepted" ${editingQuote.status === 'accepted' ? 'selected' : ''}>Accepted</option><option value="rejected" ${editingQuote.status === 'rejected' ? 'selected' : ''}>Rejected</option></select></div></div><div style="margin-top: 1rem; border-top: 2px solid #f0e3c9; padding-top: 1rem;"><div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.7rem; gap: 0.5rem;"><label style="font-weight: 600; color: #3f5568; font-size: 0.85rem;">Items</label><button type="button" class="btn small" id="addQuoteItemBtn"><i class="fas fa-plus"></i> Add product</button></div><div id="quoteItemsEditor"></div></div><div class="form-row" style="margin-top: 1rem;"><div class="form-group"><label>Discount (LKR)</label><input id="q_discount" type="number" value="${editingQuote.discount}" step="0.01" min="0" inputmode="decimal"></div><div class="form-group"><label>Notes</label><input id="q_notes" type="text" value="${escapeAttr(editingQuote.notes)}" placeholder="Optional notes"></div></div><div class="total-box"><span>Total</span><span id="q_total">LKR 0</span></div>`;
+      modalBody.innerHTML = `<div class="form-row"><div class="form-group"><label>Quote #</label><input id="q_quoteNumber" type="text" value="${escapeAttr(editingQuote.quoteNumber)}" placeholder="e.g. Q-2026-001"></div><div class="form-group"><label>Client</label><div class="input-with-btn"><select id="q_client">${clientOpts}</select><button class="icon-btn" type="button" data-action="add-client" data-target="q_client" title="Add new client"><i class="fas fa-plus"></i></button></div></div></div><div class="form-row"><div class="form-group"><label>Date</label><input id="q_date" type="date" value="${editingQuote.date}"></div><div class="form-group"><label>Valid until</label><input id="q_validUntil" type="date" value="${editingQuote.validUntil}"></div></div><div class="form-row"><div class="form-group"><label>Channel</label><select id="q_channel"><option value="Wholesale" ${editingQuote.channel === 'Wholesale' ? 'selected' : ''}>Wholesale</option><option value="Outlet" ${editingQuote.channel === 'Outlet' ? 'selected' : ''}>Outlet</option></select></div><div class="form-group"><label>Status</label><select id="q_status"><option value="draft" ${editingQuote.status === 'draft' ? 'selected' : ''}>Draft</option><option value="sent" ${editingQuote.status === 'sent' ? 'selected' : ''}>Sent</option><option value="accepted" ${editingQuote.status === 'accepted' ? 'selected' : ''}>Accepted</option><option value="rejected" ${editingQuote.status === 'rejected' ? 'selected' : ''}>Rejected</option></select></div></div><div style="margin-top: 1rem; border-top: 2px solid #f0e3c9; padding-top: 1rem;"><div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.7rem; gap: 0.5rem;"><label style="font-weight: 600; color: #3f5568; font-size: 0.85rem;">Items</label><button type="button" class="btn small" id="addQuoteItemBtn"><i class="fas fa-plus"></i> Add product</button></div><div id="quoteItemsEditor"></div></div><div class="form-row" style="margin-top: 1rem;"><div class="form-group"><label>Discount (LKR)</label><input id="q_discount" type="number" value="${editingQuote.discount}" step="0.01" min="0" inputmode="decimal"></div><div class="form-group"><label>Notes</label><input id="q_notes" type="text" value="${escapeAttr(editingQuote.notes)}" placeholder="Optional notes"></div></div><div class="total-box"><span>Total</span><span id="q_total">LKR 0</span></div>`;
       renderQuoteItemsEditor(); attachQuoteItemListeners(); recalcQuoteTotals();
       document.getElementById('addQuoteItemBtn').addEventListener('click', () => { if (products.length === 0) { showToast('Add products first', true); return; } const p = products[0]; const price = editingQuote.channel === 'Outlet' ? p.outletPrice : p.wholesalePrice; editingQuote.items.push({ productId: p.id, productName: p.name, qty: 1, unitPrice: price, unit: p.unit }); renderQuoteItemsEditor(); recalcQuoteTotals(); });
       document.getElementById('q_channel').addEventListener('change', (e) => { editingQuote.channel = e.target.value; });
@@ -838,7 +925,7 @@
       modalSave.onclick = () => {
         const quoteNumInput = (document.getElementById('q_quoteNumber').value || '').trim();
         const quoteNumber = quoteNumInput || generateQuoteNumber();
-        if (quoteNumberExists(quoteNumber, isEdit ? quote.id : null)) { showToast('That quote number is already used by another quote or an invoice. Please use a different one.', true); return; }
+        if (quoteNumberExists(quoteNumber, isEdit ? quote.id : null)) { showToast('That quote number is already used. Please use a different one.', true); return; }
         const items = editingQuote.items.filter(it => it.productId && it.qty > 0 && it.unitPrice >= 0);
         if (items.length === 0) { showToast('Add at least one valid item', true); return; }
         items.forEach(it => { const prod = products.find(p => p.id === it.productId); if (prod) { it.productName = prod.name; it.unit = prod.unit; } });
@@ -876,20 +963,10 @@
       const needed = {};
       for (const item of q.items) { const prod = products.find(p => p.id === item.productId); if (!prod) { showToast(`Product not found: ${item.productName}`, true); return; } needed[item.productId] = (needed[item.productId] || 0) + item.qty; }
       for (const [pid, qty] of Object.entries(needed)) { const prod = products.find(p => p.id === pid); if (prod.stock < qty) { showToast(`Not enough ${prod.name}. Need ${qty}, have ${prod.stock} ${prod.unit}.`, true); return; } }
-      showConfirm('Convert to Sale', `Convert quote <b>${escapeHtml(q.quoteNumber)}</b> to a <b>${channel}</b> sale for <b>${formatLKR(q.total || 0)}</b>?<br><br>This will deduct stock, add to the sales log, create journal entries, and mark the quote as converted. Each line gets a new invoice number.`, 'Convert', () => {
+      showConfirm('Convert to Sale', `Convert quote <b>${escapeHtml(q.quoteNumber)}</b> to a <b>${channel}</b> sale for <b>${formatLKR(q.total || 0)}</b>?<br><br>This will deduct stock, add to the sales log, create journal entries, and mark the quote as converted.`, 'Convert', () => {
         const client = q.clientId ? clients.find(c => c.id === q.clientId) : null;
         let totalRevenue = 0;
-        for (const item of q.items) {
-          const prod = products.find(p => p.id === item.productId); if (!prod) continue;
-          const invNum = generateInvoiceNumber();
-          const saleDate = new Date().toISOString();
-          const saleId = genId('sale');
-          journal.push(createSaleEntry(prod, item.qty, item.unitPrice, channel, client ? client.name : null, invNum, saleId));
-          prod.stock -= item.qty;
-          const lineTotal = round2(item.qty * item.unitPrice);
-          totalRevenue = round2(totalRevenue + lineTotal);
-          salesLog.push({ saleId, invoiceNumber: invNum, date: saleDate, channel, clientId: q.clientId, client: client ? client.name : '', productId: prod.id, product: prod.name, qty: item.qty, unitPrice: item.unitPrice, total: lineTotal });
-        }
+        for (const item of q.items) { const prod = products.find(p => p.id === item.productId); if (!prod) continue; const invNum = generateInvoiceNumber(); const saleDate = new Date().toISOString(); const saleId = genId('sale'); journal.push(createSaleEntry(prod, item.qty, item.unitPrice, channel, client ? client.name : null, invNum, saleId)); prod.stock -= item.qty; const lineTotal = round2(item.qty * item.unitPrice); totalRevenue = round2(totalRevenue + lineTotal); salesLog.push({ saleId, invoiceNumber: invNum, date: saleDate, channel, clientId: q.clientId, client: client ? client.name : '', productId: prod.id, product: prod.name, qty: item.qty, unitPrice: item.unitPrice, total: lineTotal }); }
         q.status = 'converted'; q.convertedAt = new Date().toISOString();
         refreshInvoiceFields(true);
         renderAll(); showToast(`Converted to ${channel} sale — ${formatLKR(totalRevenue)}`);
@@ -1025,30 +1102,25 @@
       modalBody.innerHTML = `<div style="margin-bottom: 1rem; line-height: 1.7; font-size: 0.88rem; color: #526477;"><div><strong>Phone:</strong> ${escapeHtml(c.phone || '—')}</div>${c.email ? `<div><strong>Email:</strong> ${escapeHtml(c.email)}</div>` : ''}${c.address ? `<div><strong>Address:</strong> ${escapeHtml(c.address)}</div>` : ''}${c.notes ? `<div><strong>Notes:</strong> ${escapeHtml(c.notes)}</div>` : ''}<div style="margin-top:0.5rem;"><strong>Total purchases:</strong> ${formatLKR(total)} (${purchases.length} order${purchases.length !== 1 ? 's' : ''})</div></div><div class="table-scroll"><table style="min-width: 380px;"><thead><tr><th>Invoice</th><th>Product</th><th>Qty</th><th>Total</th></tr></thead><tbody>${rows}</tbody></table></div>`;
       modalSave.textContent = 'Close'; modalSave.classList.remove('danger'); modalSave.onclick = () => closeModal(); modalCancel.style.display = 'none'; openModal();
     }
-    // UPDATED: Sale edit now updates journal via saleId
     function openSaleModal(idx) {
       const s = salesLog[idx]; if (!s) return;
       let prod = products.find(p => p.id === s.productId); if (!prod) prod = products.find(p => p.name === s.product);
       const clientOpts = `<option value="">— No client —</option>` + clients.map(c => `<option value="${c.id}" ${c.id === s.clientId ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('');
       modalTitle.textContent = 'Edit Sale';
-      modalBody.innerHTML = `<div class="form-row"><div class="form-group"><label>Invoice #</label><input id="f_invoice" type="text" value="${escapeAttr(s.invoiceNumber || '')}" placeholder="e.g. INV-2026-001"></div></div><div class="form-group"><label>Product</label><input type="text" value="${escapeAttr(s.product)}" disabled></div><div class="form-group"><label>Channel</label><input type="text" value="${escapeAttr(s.channel)}" disabled></div><div class="form-group"><label>Client (optional)</label><select id="f_client">${clientOpts}</select></div><div class="form-row"><div class="form-group"><label>Quantity</label><input id="f_qty" type="number" value="${s.qty}" min="1" step="1" inputmode="numeric"></div><div class="form-group"><label>Unit Price (LKR)</label><input id="f_price" type="number" value="${s.unitPrice}" step="0.01" inputmode="decimal"></div></div><div class="small-note">${s.saleId ? 'Stock and journal will adjust automatically.' : 'Note: this sale has no linked journal entry (created before the sync feature). Editing it will not update accounting — a discrepancy warning will appear until you fix it.'}</div>`;
+      modalBody.innerHTML = `<div class="form-row"><div class="form-group"><label>Invoice #</label><input id="f_invoice" type="text" value="${escapeAttr(s.invoiceNumber || '')}" placeholder="e.g. INV-2026-001"></div></div><div class="form-group"><label>Product</label><input type="text" value="${escapeAttr(s.product)}" disabled></div><div class="form-group"><label>Channel</label><input type="text" value="${escapeAttr(s.channel)}" disabled></div><div class="form-group"><label>Client (optional)</label><select id="f_client">${clientOpts}</select></div><div class="form-row"><div class="form-group"><label>Quantity</label><input id="f_qty" type="number" value="${s.qty}" min="1" step="1" inputmode="numeric"></div><div class="form-group"><label>Unit Price (LKR)</label><input id="f_price" type="number" value="${s.unitPrice}" step="0.01" inputmode="decimal"></div></div><div class="small-note">${s.saleId ? 'Stock and journal will adjust automatically.' : 'Note: this sale has no linked journal entry.'}</div>`;
       modalSave.onclick = () => {
         const newInvoice = (document.getElementById('f_invoice').value || '').trim();
         const newQty = parseInt(document.getElementById('f_qty').value) || 0, newPrice = parseFloat(document.getElementById('f_price').value) || 0, newClientId = document.getElementById('f_client').value || null;
         if (newQty <= 0) { showToast('Quantity must be positive', true); return; }
         if (newPrice < 0) { showToast('Price cannot be negative', true); return; }
-        if (newInvoice && invoiceNumberExists(newInvoice, idx)) { showToast('Invoice number already used by another sale or quotation', true); return; }
+        if (newInvoice && invoiceNumberExists(newInvoice, idx)) { showToast('Invoice number already used.', true); return; }
         if (prod) { if (newQty > s.qty) { const extra = newQty - s.qty; if (prod.stock < extra) { showToast(`Insufficient stock. Only ${prod.stock + s.qty} available.`, true); return; } } prod.stock = prod.stock + s.qty - newQty; }
         const newClient = newClientId ? clients.find(c => c.id === newClientId) : null;
         const newTotal = round2(newQty * newPrice);
-        // Update sale record
         if (newInvoice) s.invoiceNumber = newInvoice;
         s.qty = newQty; s.unitPrice = newPrice; s.total = newTotal; s.clientId = newClientId; s.client = newClient ? newClient.name : '';
-        // Update journal entries linked to this sale
         if (s.saleId && prod) {
-          // Remove old journal entries for this sale
           journal = journal.filter(je => je.saleId !== s.saleId);
-          // Create new entry with updated amounts
           const newRevenue = round2(newQty * newPrice);
           const newCost = round2(newQty * productUnitCost(prod));
           const invPart = s.invoiceNumber ? ` [${s.invoiceNumber}]` : '';
@@ -1158,9 +1230,10 @@
       loadSavedGdriveToken();
       setTimeout(initGdriveAuth, 800);
       updateGdriveUI();
-      document.getElementById('gdriveSignInBtn')?.addEventListener('click', gdriveSignIn);
+      document.getElementById('gdriveHeroBtn')?.addEventListener('click', gdriveSignIn);
       document.getElementById('gdriveSyncBtn')?.addEventListener('click', async () => { await gdrivePull(); await gdrivePush(); });
       document.getElementById('gdriveSignOutBtn')?.addEventListener('click', gdriveSignOut);
+      document.getElementById('gdriveOpenBtn')?.addEventListener('click', gdriveOpenInDrive);
       document.getElementById('undoBtn').addEventListener('click', undo);
       document.getElementById('redoBtn').addEventListener('click', redo);
       refreshInvoiceFields(true);
